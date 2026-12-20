@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/infer.schema.json",
+  "title": "Rule of Two v1 — infer (apprentice to master, PROTOCOL.md §3)",
+  "type": "object",
+  "required": ["type", "v", "request_id", "step", "model", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "infer" },
+    "v": { "const": 1 },
+    "request_id": { "$ref": "common.schema.json#/$defs/uuidv7" },
+    "step": { "$ref": "step.schema.json" },
+    "model": { "type": "string", "minLength": 1 },
+    "body": {
+      "type": "object",
+      "required": ["stream"],
+      "properties": {
+        "stream": { "const": true }
+      }
+    },
+    "deadline_ms": { "type": "integer", "minimum": 0 }
+  }
+}

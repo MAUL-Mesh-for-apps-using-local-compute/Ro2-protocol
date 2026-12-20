@@ -1,0 +1,12 @@
+{
+  "pass_id": "p_01J00000000000000000000G",
+  "kind": "guest",
+  "issuer": "o_01J00000000000000000000B",
+  "grantee": "o_01J00000000000000000000H",
+  "resource": "d_01J00000000000000000000A",
+  "expires": "2026-12-27T00:00:00Z",
+  "model_allow": ["fast-3b-q4"],
+  "rate_per_min": 10,
+  "daily_seconds": 7200,
+  "tools": "none"
+}

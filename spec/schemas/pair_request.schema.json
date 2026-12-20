@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/pair_request.schema.json",
+  "title": "Rule of Two v1 — pair_request (apprentice to master, PROTOCOL.md §7)",
+  "type": "object",
+  "required": ["type", "v", "device_cert", "proof"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "pair_request" },
+    "v": { "const": 1 },
+    "device_cert": { "$ref": "common.schema.json#/$defs/base64" },
+    "proof": { "$ref": "common.schema.json#/$defs/base64" }
+  }
+}

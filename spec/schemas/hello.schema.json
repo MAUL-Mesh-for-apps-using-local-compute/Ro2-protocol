@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/hello.schema.json",
+  "title": "Rule of Two v1 — hello (apprentice to master, PROTOCOL.md §2)",
+  "type": "object",
+  "required": ["type", "v", "versions", "device_cert", "pass", "client"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "hello" },
+    "v": { "const": 1 },
+    "versions": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "device_cert": { "$ref": "common.schema.json#/$defs/base64" },
+    "pass": { "$ref": "common.schema.json#/$defs/base64" },
+    "client": {
+      "type": "object",
+      "required": ["sdk", "sdk_version", "os"],
+      "additionalProperties": false,
+      "properties": {
+        "sdk": { "$ref": "common.schema.json#/$defs/sdk" },
+        "sdk_version": { "type": "string", "minLength": 1 },
+        "app_id": { "type": "string", "minLength": 1 },
+        "os": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

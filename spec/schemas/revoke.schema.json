@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/revoke.schema.json",
+  "title": "Rule of Two v1 — revoke (either direction, PROTOCOL.md §3)",
+  "type": "object",
+  "required": ["type", "v", "revocation"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "revoke" },
+    "v": { "const": 1 },
+    "revocation": { "$ref": "revocation.schema.json" }
+  }
+}

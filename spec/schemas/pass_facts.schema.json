@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/pass_facts.schema.json",
+  "title": "Rule of Two v1 — pass authority-block facts (PROTOCOL.md §5)",
+  "description": "A structural, non-cryptographic description of a Biscuit pass's authority-block facts, used for conformance test vectors at gate G0.4. The real Biscuit token (signed, binary) is produced and verified by maul-pass starting at gate G1.3; this schema only captures the Datalog facts the token would carry.",
+  "type": "object",
+  "required": ["pass_id", "kind", "issuer", "grantee", "resource", "expires"],
+  "additionalProperties": false,
+  "properties": {
+    "pass_id": { "type": "string", "minLength": 1 },
+    "kind": { "enum": ["owner", "app", "guest", "service"] },
+    "issuer": { "type": "string", "minLength": 1 },
+    "grantee": { "type": "string", "minLength": 1 },
+    "resource": { "type": "string", "minLength": 1 },
+    "expires": { "$ref": "common.schema.json#/$defs/iso8601" },
+    "model_allow": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "rate_per_min": { "type": "integer", "minimum": 0 },
+    "daily_seconds": { "type": "integer", "minimum": 0 },
+    "tools": { "enum": ["none", "all"] },
+    "app_id": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "app" } } },
+      "then": { "required": ["app_id"] }
+    }
+  ]
+}

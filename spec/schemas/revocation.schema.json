@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/revocation.schema.json",
+  "title": "Rule of Two v1 — revocation object (PROTOCOL.md §5)",
+  "type": "object",
+  "required": ["pass_id", "revoked_at", "issuer", "sig"],
+  "additionalProperties": false,
+  "properties": {
+    "pass_id": { "type": "string", "minLength": 1 },
+    "revoked_at": { "$ref": "common.schema.json#/$defs/iso8601" },
+    "issuer": { "type": "string", "minLength": 1 },
+    "sig": { "$ref": "common.schema.json#/$defs/base64" }
+  }
+}

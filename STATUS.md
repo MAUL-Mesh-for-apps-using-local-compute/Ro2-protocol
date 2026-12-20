@@ -7,7 +7,7 @@ Statuses: `TODO`, `IN_PROGRESS`, `PASSED`, `PASS_WITH_NOTE`, `BLOCKED`, `WAITING
 | G0.1 | Repository and tooling | AUTO | PASSED | 2026-12-20 | Linux note closed by G0.2's CI run |
 | G0.2 | CI | AUTO | PASSED | 2026-12-20 | PR #1, run 50597006917, all 5 checks green |
 | G0.3 | Research verification | AUTO | PASS_WITH_NOTE | 2026-12-20 | biscuit-auth exact version and Mac App Store sandbox policy unresolved by design, see docs/progress/G0.3.md |
-| G0.4 | Protocol spec and schemas | AUTO | IN_PROGRESS | 2026-12-20 | |
+| G0.4 | Protocol spec and schemas | AUTO | PASSED | 2026-12-20 | 34/34 conformance vectors pass, see docs/progress/G0.4.md |
 | G1.1 | Framing and messages | AUTO | TODO | | |
 | G1.2 | Identity | AUTO | TODO | | |
 | G1.3 | Passes and revocation | AUTO, hard | TODO | | |
@@ -77,3 +77,5 @@ Statuses: `TODO`, `IN_PROGRESS`, `PASSED`, `PASS_WITH_NOTE`, `BLOCKED`, `WAITING
 
 ## Session log
 <!-- The agent appends: date · gates passed · gates blocked · next human actions -->
+
+**2026-12-20** — Gates passed: G0.1 (repository and tooling), G0.2 (CI), G0.3 (research verification, PASS_WITH_NOTE), G0.4 (protocol spec and schemas). All of Level 0 is complete; next up is Level 1 (G1.1 `maul-proto` framing and messages). No gates blocked. Nothing needs the maintainer yet — see `HUMAN_TASKS.md`, still empty under "Waiting now". Two open research notes from G0.3 to revisit when they start mattering: `biscuit-auth`'s exact crates.io patch version (pin it for real at G1.3), and Apple's current Mac App Store sandboxing policy for a bundled `llama-server` child process (resolve before attempting the Mac App Store distribution path mentioned in `ARCHITECTURE.md` §14).

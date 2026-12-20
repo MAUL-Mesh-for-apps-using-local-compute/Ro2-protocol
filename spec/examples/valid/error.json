@@ -1,0 +1,8 @@
+{
+  "type": "error",
+  "v": 1,
+  "code": "quota_exceeded",
+  "message": "Daily seconds quota exceeded for this pass",
+  "request_id": "018df3b4-7a21-7c3a-8a9e-2f6b1c0d3e4f",
+  "retry_after_ms": 60000
+}

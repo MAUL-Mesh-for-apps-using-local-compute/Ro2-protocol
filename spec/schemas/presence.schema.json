@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/presence.schema.json",
+  "title": "Rule of Two v1 — presence (master to apprentice, PROTOCOL.md §3)",
+  "type": "object",
+  "required": ["type", "v", "models_loaded", "free_memory_mb", "queue_depth", "on_power", "thermal"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "presence" },
+    "v": { "const": 1 },
+    "models_loaded": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "free_memory_mb": { "type": "integer", "minimum": 0 },
+    "queue_depth": { "type": "integer", "minimum": 0 },
+    "on_power": { "type": "boolean" },
+    "thermal": { "$ref": "common.schema.json#/$defs/thermal" },
+    "p50_latency_ms": { "type": "integer", "minimum": 0 },
+    "network": { "$ref": "common.schema.json#/$defs/networkPath" }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/common.schema.json",
+  "title": "Rule of Two v1 — common definitions",
+  "$defs": {
+    "base64": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9+/_=-]+$"
+    },
+    "uuidv7": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "iso8601": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "errorCode": {
+      "enum": [
+        "bad_request",
+        "unauthorized",
+        "pass_expired",
+        "pass_revoked",
+        "forbidden_model",
+        "quota_exceeded",
+        "model_unavailable",
+        "overloaded",
+        "context_too_long",
+        "unsupported_capability",
+        "version_unsupported",
+        "timeout",
+        "internal"
+      ]
+    },
+    "stepKind": {
+      "enum": [
+        "classify",
+        "extract",
+        "tool_choice",
+        "verify",
+        "rewrite",
+        "plan",
+        "write",
+        "summarize",
+        "reason",
+        "other"
+      ]
+    },
+    "need": {
+      "enum": ["tool_calling", "json_schema", "vision", "long_context", "reasoning"]
+    },
+    "privacy": {
+      "enum": ["devices_only", "apple_cloud", "any_cloud"]
+    },
+    "dataLocality": {
+      "enum": ["phone", "any"]
+    },
+    "thermal": {
+      "enum": ["nominal", "fair", "serious", "critical"]
+    },
+    "networkPath": {
+      "enum": ["lan", "direct", "relay"]
+    },
+    "sdk": {
+      "enum": ["swift", "kotlin", "rust", "js", "python"]
+    },
+    "platform": {
+      "enum": ["macos", "ios", "android", "linux", "windows"]
+    }
+  }
+}

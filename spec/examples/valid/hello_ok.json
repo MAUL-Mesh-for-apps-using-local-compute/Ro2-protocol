@@ -1,0 +1,29 @@
+{
+  "type": "hello_ok",
+  "v": 1,
+  "version": 1,
+  "device_cert": "aHViLWRldmljZS1jZXJ0",
+  "hub": {
+    "name": "Priya's MacBook Pro",
+    "platform": "macos",
+    "hub_version": "1.0.0"
+  },
+  "capabilities": {
+    "models": [
+      {
+        "id": "balanced-8b-q4",
+        "context": 32768,
+        "tools": true,
+        "json_schema": true,
+        "vision": false,
+        "reasoning": false
+      }
+    ],
+    "max_concurrent": 2,
+    "features": ["presence", "cancel", "embeddings"]
+  },
+  "quota": {
+    "requests_per_min": 60,
+    "seconds_left_today": null
+  }
+}

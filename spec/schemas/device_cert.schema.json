@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/device_cert.schema.json",
+  "title": "Rule of Two v1 — device certificate (PROTOCOL.md §6)",
+  "type": "object",
+  "required": [
+    "v",
+    "device_id",
+    "display_name",
+    "platform",
+    "iroh_node_id",
+    "hw_public_key",
+    "owner_id",
+    "created_at",
+    "hw_sig",
+    "owner_sig"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": { "const": 1 },
+    "device_id": { "type": "string", "minLength": 1 },
+    "display_name": { "type": "string", "minLength": 1 },
+    "platform": { "$ref": "common.schema.json#/$defs/platform" },
+    "iroh_node_id": { "type": "string", "minLength": 1 },
+    "hw_public_key": { "$ref": "common.schema.json#/$defs/base64" },
+    "owner_id": { "type": "string", "minLength": 1 },
+    "created_at": { "$ref": "common.schema.json#/$defs/iso8601" },
+    "hw_sig": { "$ref": "common.schema.json#/$defs/base64" },
+    "owner_sig": { "$ref": "common.schema.json#/$defs/base64" }
+  }
+}

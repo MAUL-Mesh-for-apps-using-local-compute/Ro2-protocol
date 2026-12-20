@@ -1,0 +1,7 @@
+{
+  "type": "embed_result",
+  "v": 1,
+  "request_id": "018df3b4-7a21-7c3a-8a9e-2f6b1c0d3e50",
+  "vectors": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]],
+  "model": "balanced-8b-q4"
+}

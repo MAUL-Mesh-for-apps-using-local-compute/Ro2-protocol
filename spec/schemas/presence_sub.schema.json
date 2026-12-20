@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/presence_sub.schema.json",
+  "title": "Rule of Two v1 — presence_sub (apprentice to master, PROTOCOL.md §3)",
+  "type": "object",
+  "required": ["type", "v"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "presence_sub" },
+    "v": { "const": 1 },
+    "interval_ms": { "type": "integer", "minimum": 1000 }
+  }
+}

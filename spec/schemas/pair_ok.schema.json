@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/pair_ok.schema.json",
+  "title": "Rule of Two v1 — pair_ok (master to apprentice, PROTOCOL.md §7)",
+  "type": "object",
+  "required": ["type", "v", "device_cert", "pass", "owner_root_public_key"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "pair_ok" },
+    "v": { "const": 1 },
+    "device_cert": { "$ref": "common.schema.json#/$defs/base64" },
+    "pass": { "$ref": "common.schema.json#/$defs/base64" },
+    "owner_root_public_key": { "$ref": "common.schema.json#/$defs/base64" }
+  }
+}
