@@ -20,6 +20,13 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-identity` | `rand` | 0.10.5 | MIT OR Apache-2.0 | `CryptoRng` source (`rand::rng()`) for key generation | G1.2 |
 | `maul-identity` | `serde` (+`derive`), `serde_json` | 1.0.230 / 1.0.157 | MIT OR Apache-2.0 | (De)serialize `DeviceCert`; canonical signing bytes | G1.2 |
 | `maul-identity` | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | Typed `IdentityError` | G1.2 |
+| `maul-pass` | `biscuit-auth` | 7.0.0 | Apache-2.0 | Biscuit tokens for passes — issuance, attenuation, Datalog authorization, per `PROTOCOL.md` §5. Not dual-licensed as of 7.0.0 (checked live against docs.rs/crates.io; `docs/research/verified-facts.md`'s G0.3 note that the exact version was unresolvable no longer applies) | G1.3 |
+| `maul-pass` | `maul-proto` (path) | 0.1.0 | MIT | Reuses the `Revocation` message type | G1.3 |
+| `maul-pass` | `ed25519-dalek` | 3.0.0 | BSD-3-Clause | Verifies/signs revocation objects' Ed25519 signatures | G1.3 |
+| `maul-pass` | `data-encoding` | 2.11.1 | MIT | Base64 for revocation signatures | G1.3 |
+| `maul-pass` | `serde` (+`derive`), `serde_json` | 1.0.230 / 1.0.157 | MIT OR Apache-2.0 | (De)serialize `PassFacts`; canonical revocation signing bytes | G1.3 |
+| `maul-pass` | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | Typed `PassError` | G1.3 |
+| `maul-pass` (dev) | `maul-identity` (path) | 0.1.0 | MIT | Generates owner keypairs in tests | G1.3 |
 
 ## Non-Rust tooling dependencies
 

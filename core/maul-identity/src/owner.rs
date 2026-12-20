@@ -51,6 +51,17 @@ impl OwnerRoot {
         self.signing_key.verifying_key().to_bytes()
     }
 
+    /// The raw Ed25519 seed (32 bytes) backing this keypair. This is key
+    /// material — treat it the same way a private key is treated elsewhere
+    /// (`CLAUDE.md`: "secrets only via environment or keychain"). Exposed so
+    /// other crates whose own Ed25519 implementation differs from this
+    /// crate's (e.g. `maul-pass`'s use of `biscuit-auth`'s key type) can
+    /// still sign as the same owner root, since an Ed25519 seed is portable
+    /// across implementations.
+    pub fn secret_bytes(&self) -> [u8; 32] {
+        self.signing_key.to_bytes()
+    }
+
     /// Signs `message` (a device certificate's or pass's canonical bytes).
     pub fn sign(&self, message: &[u8]) -> [u8; 64] {
         self.signing_key.sign(message).to_bytes()
