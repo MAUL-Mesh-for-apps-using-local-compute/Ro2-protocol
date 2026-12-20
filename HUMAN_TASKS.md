@@ -24,3 +24,8 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 
 ## Waiting now
 <!-- The agent writes current asks here with exact steps -->
+
+- **G1.1 (passed, non-blocking):** a new nightly GitHub Actions workflow, `.github/workflows/fuzz-nightly.yml`, fuzzes `maul-proto`'s frame decoder for 10 minutes every night at 07:00 UTC. This sandbox has no way to see this repo's Actions runs, so once it's merged:
+  1. Go to the repo's **Actions** tab → **Fuzz (nightly)** workflow.
+  2. Either wait for the first scheduled run, or click **Run workflow** to trigger it immediately (it's also listed under `workflow_dispatch`).
+  3. Confirm it goes green (no crash found in `cargo fuzz run frame_decode -- -max_total_time=600`). If it fails, the job uploads `fuzz/artifacts/` as a build artifact — download and paste the crashing input into a new issue or straight into the next session.
