@@ -7,3 +7,12 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+maul-proto = { version = "0.1.0", path = "../maul-proto" }
+maul-router = { version = "0.1.0", path = "../maul-router" }
+thiserror = "2.0.21"
+
+[dev-dependencies]
+maul-sim = { version = "0.1.0", path = "../maul-sim" }
+rand_chacha = "0.10.1"
+serde_json = "1.0.157"
+uuid = { version = "1.29.3", features = ["v7"] }

@@ -1,10 +1,10 @@
-//! Hub (master) runtime: scheduler, backends, quotas.
-//!
-//! Placeholder crate scaffolded at gate G0.1; implemented starting at its
-//! owning gate in `GATES.md`.
+//! Hub (master) runtime: scheduler, backends, quotas, per
+//! `ARCHITECTURE.md` §7 and `GATES.md`'s G1.7.
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_compiles() {}
-}
+pub mod backend;
+pub mod lane;
+pub mod scheduler;
+
+pub use backend::{Backend, BackendOutcome};
+pub use lane::{Lane, LaneScheduler};
+pub use scheduler::{QuotaLimits, Scheduler, SchedulerConfig};

@@ -72,4 +72,8 @@ impl SimMesh {
     pub fn stats(&self) -> &crate::network::NetworkStats {
         self.network.stats()
     }
+
+    pub fn clock(&self) -> u64 {
+        self.network.clock()
+    }
 }

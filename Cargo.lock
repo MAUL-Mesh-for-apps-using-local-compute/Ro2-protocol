@@ -2031,6 +2031,15 @@ version = "0.1.0"
 [[package]]
 name = "maul-client"
 version = "0.1.0"
+dependencies = [
+ "maul-proto",
+ "maul-router",
+ "maul-sim",
+ "rand_chacha",
+ "serde_json",
+ "thiserror 2.0.21",
+ "uuid",
+]
 
 [[package]]
 name = "maul-ffi"
@@ -2039,6 +2048,13 @@ version = "0.1.0"
 [[package]]
 name = "maul-hub"
 version = "0.1.0"
+dependencies = [
+ "maul-proto",
+ "maul-quota",
+ "proptest",
+ "serde_json",
+ "uuid",
+]
 
 [[package]]
 name = "maul-hubd"
