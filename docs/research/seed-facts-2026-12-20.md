@@ -1,6 +1,6 @@
-# Facts checked on 20 December 2026
+# Facts checked on 20 December 2026 (historical — superseded)
 
-The agent must re-verify these at gate G0.3; APIs and versions change.
+**Superseded by [`verified-facts.md`](verified-facts.md) at gate G0.3.** This file is kept only as a historical record of what the build kit believed before re-verification; read `verified-facts.md` for the current, sourced-and-dated facts. APIs and versions change — do not depend on anything in this file.
 
 | Topic | Finding | Source |
 | --- | --- | --- |

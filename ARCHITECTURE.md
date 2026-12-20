@@ -38,7 +38,7 @@ Cloud fallback (only if app policy allows): Apple PCC, frontier APIs.
 | `maul-hubd` | Rust | Linux, Windows (later also headless Mac) | Headless hub daemon with config file and web UI |
 | Swift SDK `MAUL` | Swift | iOS/macOS 27+ | Foundation Models `LanguageModel` provider |
 | Swift SDK `MAULClient` | Swift | iOS 17+/macOS 14+ | Plain async streaming API over the same core |
-| Kotlin SDK | Kotlin | Android 12+ **[verify ML Kit min]** | Gemini Nano + MAUL hubs, same router |
+| Kotlin SDK | Kotlin | Android 8.0+ (API 26+, the ML Kit GenAI Prompt API's minimum) | Gemini Nano + MAUL hubs, same router |
 | JS/TS and Python clients | TS, Python | Node, browsers (via hub HTTP), Python | Talk to hubs; Python via UniFFI |
 | Companion apps | SwiftUI, Jetpack Compose | iOS, Android | Identity, pairing, sharing, usage, app authorization |
 | `maul` CLI | Rust | macOS, Linux, Windows | Pair, inspect, chat, route-explain, bench |
@@ -125,7 +125,7 @@ Cloud fallback (only if app policy allows): Apple PCC, frontier APIs.
 
 - **`MAULModel: LanguageModel`** with `MAULExecutor: LanguageModelExecutor`. `Configuration` (Hashable) holds the policy and a mesh handle ID.
 - **Request mapping:** Foundation Models `Transcript` (instructions, prompt, tool calls, tool outputs, reasoning, response) ⇄ OpenAI chat messages. Instructions → `system`, prompt → `user`, response → `assistant`, tool calls → assistant `tool_calls`, tool outputs → `tool` role. Guided generation: convert `request.schema` to JSON Schema and send as `response_format`; if the target cannot honour it, throw `LanguageModelError.unsupportedCapability`.
-- **Streaming:** send `.updateMetadata` (model ID, target, request ID), `.updateUsage` before generation, `.appendText` per delta, final `.metadataUpdate` with `timeToFirstToken` and `tokensPerSecond`. Tool-call streaming: map OpenAI `tool_calls` deltas to the framework's tool-call events **[verify exact API]**.
+- **Streaming:** send `.updateMetadata` (model ID, target, request ID), `.updateUsage` before generation, `.appendText` per delta, final `.metadataUpdate` with `timeToFirstToken` and `tokensPerSecond`. Tool-call streaming: map OpenAI `tool_calls` deltas to `LanguageModelExecutorGenerationChannel`'s `.toolCalls(entryID:action:)` event, appending id/name/arguments incrementally via the nested `ToolCalls.Action` cases (see `docs/research/verified-facts.md`; this exact shape comes from secondary sources, not an official Apple reference page — confirm against the live Xcode 27 SDK before relying on it in G4.2).
 - **On-device target:** run a nested `LanguageModelSession(model: SystemLanguageModel())` for the step and forward its stream.
 - **Cloud target:** delegate to the developer's fallback `LanguageModel` (e.g. `PrivateCloudComputeLanguageModel()` or a provider's own Swift package).
 - **Errors:** map Rule of Two errors to `LanguageModelError` (`rateLimited`, `contextSizeExceeded`, `timeout`, `unsupportedCapability`) when moving on is impossible.
@@ -136,7 +136,7 @@ Cloud fallback (only if app policy allows): Apple PCC, frontier APIs.
 - `Maul.connect(context)`, `maul.auto(policy)` returning a `MaulModel` with `generate(messages, options): Flow<Delta>`.
 - On-device runtime: ML Kit GenAI Prompt API. Handle `BUSY` with the provided `retryDelay` or backoff, never loop on `PER_APP_BATTERY_USE_QUOTA_EXCEEDED`, and only call in the foreground.
 - Core via UniFFI AAR (arm64-v8a, x86_64 for emulators). Discovery via `NsdManager`.
-- Optional adapters for LangChain4j and Koog **[verify current Android agent frameworks]**.
+- Optional adapters for Koog 1.0 (JetBrains, stable since May 2026, has on-device Android support) and Google's ADK for Android 0.1.0 (wraps ML Kit GenAI/AICore for Gemini Nano); LangChain4j has no evidence of an Android/on-device story as of this check and is dropped from this list (see `docs/research/verified-facts.md`).
 
 ## 10. Services
 
@@ -229,7 +229,7 @@ maul/
 
 ## 14. Release and distribution
 
-- **Mac hub:** Developer ID signed and notarized DMG, Sparkle updates, Homebrew cask. Mac App Store version later if sandboxing allows the backend processes **[verify]**.
+- **Mac hub:** Developer ID signed and notarized DMG, Sparkle updates, Homebrew cask. A Mac App Store version is a later, separate investigation: a sandboxed child process cannot exceed its parent's sandbox, so shipping `llama-server` through the Store would need either porting it to run inside a sandboxed XPC service or a pre-submission consultation with App Review — Apple's own DTS engineers give conflicting guidance on whether an unsandboxed bundled helper passes review at all, and no official policy page settles it (see `docs/research/verified-facts.md`). Treat Store distribution as unresolved, not planned, until that investigation happens.
 - **iOS companion and demo apps:** TestFlight, then App Store. Local network usage string, privacy labels.
 - **Android companion:** Play Store internal testing, then production.
 - **SDKs:** SwiftPM (git tags + binary XCFramework), Maven Central, npm, PyPI, crates.io for the core crates.
