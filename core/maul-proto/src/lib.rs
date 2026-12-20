@@ -16,7 +16,7 @@ pub use frame::{
 };
 pub use message::{
     Cancel, Capabilities, Chunk, ClientInfo, Delta, Done, Embed, EmbedResult, Error, Hello,
-    HelloOk, HubInfo, Message, ModelInfo, PairOk, PairRequest, Ping, Pong, Presence, PresenceSub,
-    Quota, Revocation, Revoke, Usage,
+    HelloOk, HubInfo, Infer, Message, ModelInfo, PairOk, PairRequest, Ping, Pong, Presence,
+    PresenceSub, Quota, Revocation, Revoke, Usage,
 };
 pub use step::{DataLocality, Need, Privacy, Step, StepKind};

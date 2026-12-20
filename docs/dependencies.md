@@ -36,6 +36,11 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-net` (dev) | `iroh-relay` | 1.7.0 | MIT OR Apache-2.0 | `CaTlsConfig::insecure_skip_verify()` for the test relay's self-signed cert (test-only; never reachable from `NetEndpoint`'s production API) | G1.4 |
 | `maul-net` (dev) | `tokio` | 1.54.2 | MIT | Async test runtime (`#[tokio::test]`) | G1.4 |
 | `maul-net` (dev) | `tracing`, `tracing-subscriber` (+`env-filter`) | 0.1.45 / 0.3.24 | MIT | Debug logging for diagnosing relay-path test flakiness | G1.4 |
+| `maul-sim` | `maul-proto` (path) | 0.1.0 | MIT | Simulated devices exchange real `Message` types | G1.5 |
+| `maul-sim` | `rand` | 0.10.5 | MIT OR Apache-2.0 | `RngExt::random_bool`/`random_range` for loss/latency sampling | G1.5 |
+| `maul-sim` | `rand_chacha` | 0.10.1 | MIT OR Apache-2.0 | Seeded, reproducible RNG (`ChaCha8Rng`) — the determinism this gate's acceptance check requires | G1.5 |
+| `maul-sim` | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | Typed `SimError` | G1.5 |
+| `maul-sim` (dev) | `uuid`, `serde_json` | 1.29.3 / 1.0.157 | MIT OR Apache-2.0 | Build `Infer` request fixtures in the acceptance test | G1.5 |
 
 ## Non-Rust tooling dependencies
 
