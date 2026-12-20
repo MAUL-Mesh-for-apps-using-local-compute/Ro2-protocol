@@ -46,7 +46,9 @@ pub enum Platform {
     Windows,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Ordered from least to most severe, matching `ARCHITECTURE.md` §6's
+/// `thermal >= serious` health-filter check (`maul-router`, G1.6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Thermal {
     Nominal,
@@ -55,7 +57,10 @@ pub enum Thermal {
     Critical,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Ordered best-first (`Lan < Direct < Relay`), matching `ARCHITECTURE.md`
+/// §6's hub-ordering rule "same network > direct remote > relayed"
+/// (`maul-router`, G1.6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum NetworkPath {
     Lan,
