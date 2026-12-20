@@ -27,7 +27,7 @@ Never skip a gate. Never mark a gate passed without its evidence. Never weaken a
 
 ## When to stop and ask the maintainer
 - Any change to the security guarantees in `ARCHITECTURE.md` §11.
-- Any work that starts to look like the separate MAUL product (a consumer app, a hosted service, a vendor-specific on-device AI integration) rather than the protocol/reference-implementation/SDK scope this repo is for.
+- Any work that starts to look like the separate MAUL product (a consumer app, a hosted service, a vendor-specific on-device AI integration) rather than the protocol/reference-implementation/SDK scope this repo is for. This isn't just a scoping preference: MAUL's paid tier is the convenience/operations layer (sync, relay hosting, consumer onboarding, model recommendations, accounts/billing) on top of a fully capable free protocol, so over-polishing the reference implementation here would cannibalize that business. See `docs/decisions/0005-keep-reference-implementation-plain.md` before adding anything that smells like consumer UX, recommendation logic, sync, or hosted infrastructure.
 - Spending money, creating accounts, publishing anything, posting anywhere, or sending messages.
 - Adding a dependency outside the licence allow-list.
 - A design change that alters a public SDK API after it has been released.

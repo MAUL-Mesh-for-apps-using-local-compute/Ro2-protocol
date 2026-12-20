@@ -135,6 +135,8 @@ A full product built on Rule of Two will likely add things this repo deliberatel
 - **Companion/management app**: a nicer UX than the CLI for pairing, device lists, and app-authorization hand-off (so a third-party app's user doesn't have to QR-pair every app separately). The hand-off is naturally a PKCE-style flow layered on top of the pairing mechanism in `PROTOCOL.md` §7.
 - **Relay hosting**: running `iroh-relay` instances so remote peers behind restrictive NATs can still connect. The client-side relay map is already configurable (§3); operating the relay fleet is infrastructure, not protocol.
 
+**Why this list exists, not just what's on it:** these aren't arbitrary cuts — each one is exactly the convenience/operations layer a product built on Rule of Two would charge for. Keeping this repo's reference implementation deliberately plain (no consumer onboarding, no model-recommendation UX, no sync, no relay hosting, no accounts/billing) is a business-model decision, not just a scoping one. Before adding a feature here, ask whether it makes the protocol more correct/complete (in scope) or makes running it effortless for a non-technical consumer (out of scope — belongs to the product repo). See `docs/decisions/0005-keep-reference-implementation-plain.md` for the full reasoning and concrete examples.
+
 ## 11. Security model
 
 **Assets:** prompts and outputs, device identities, owner root keys, passes.
