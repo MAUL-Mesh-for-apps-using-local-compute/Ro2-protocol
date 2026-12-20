@@ -1,0 +1,33 @@
+/target
+**/target
+Cargo.lock.bak
+
+# Swift / Xcode
+.build/
+*.xcuserstate
+xcuserdata/
+DerivedData/
+
+# Android / Kotlin
+.gradle/
+*.iml
+.idea/
+local.properties
+android/**/build/
+
+# Node
+node_modules/
+dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+
+# Secrets
+.env
+*.pem
+*.p12

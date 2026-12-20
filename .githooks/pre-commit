@@ -1,0 +1,14 @@
+#!/bin/sh
+# Rust fmt/lint gate, installed via scripts/install-hooks.sh.
+set -e
+
+if ! command -v cargo >/dev/null 2>&1; then
+  echo "pre-commit: cargo not found, skipping Rust checks" >&2
+  exit 0
+fi
+
+echo "pre-commit: cargo fmt --check"
+cargo fmt --all -- --check
+
+echo "pre-commit: cargo clippy -D warnings"
+cargo clippy --workspace --all-targets -- -D warnings

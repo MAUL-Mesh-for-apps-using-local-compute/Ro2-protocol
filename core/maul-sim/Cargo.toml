@@ -1,0 +1,9 @@
+[package]
+name = "maul-sim"
+description = "Simulated mesh for deterministic tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
