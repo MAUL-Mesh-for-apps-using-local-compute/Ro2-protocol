@@ -14,7 +14,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G1.2 | Identity | AUTO | PASSED | 2026-12-20 | |
 | G1.3 | Passes and revocation | AUTO, hard | PASSED | 2026-12-20 | |
 | G1.4 | Transport | AUTO | PASSED | 2026-12-20 | `iroh` pulls in `webpki-roots` (CDLA-Permissive-2.0); maintainer-equivalent allow-list extension applied per ADR 0007 (unscoped, since it ships in production, unlike G1.1's fuzz-only NCSA case) |
-| G1.5 | Simulated mesh | AUTO | TODO | | |
+| G1.5 | Simulated mesh | AUTO | IN_PROGRESS | 2026-12-20 | |
 | G1.6 | Router v1 | AUTO, hard | TODO | | |
 | G1.7 | Client and hub modes | AUTO | TODO | | |
 | G2.1 | llama.cpp backend | AUTO | TODO | | |
