@@ -6,7 +6,7 @@ Statuses: `TODO`, `IN_PROGRESS`, `PASSED`, `PASS_WITH_NOTE`, `BLOCKED`, `WAITING
 | --- | --- | --- | --- | --- | --- |
 | G0.1 | Repository and tooling | AUTO | PASSED | 2026-12-20 | Linux note closed by G0.2's CI run |
 | G0.2 | CI | AUTO | PASSED | 2026-12-20 | PR #1, run 50597006917, all 5 checks green |
-| G0.3 | Research verification | AUTO | TODO | | |
+| G0.3 | Research verification | AUTO | IN_PROGRESS | 2026-12-20 | |
 | G0.4 | Protocol spec and schemas | AUTO | TODO | | |
 | G1.1 | Framing and messages | AUTO | TODO | | |
 | G1.2 | Identity | AUTO | TODO | | |
