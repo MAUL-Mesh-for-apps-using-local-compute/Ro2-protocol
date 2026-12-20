@@ -1,0 +1,9 @@
+[package]
+name = "maul-net"
+description = "iroh transport wrapper for Rule of Two"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

@@ -1,0 +1,105 @@
+{
+  "description": "Conformance test vectors for Rule of Two v1. Every implementation (Rust core, and any independent implementation) MUST pass these, per PROTOCOL.md §9.",
+  "vectors": [
+    { "schema": "hello.schema.json", "example": "valid/hello.json", "expect": "valid" },
+    { "schema": "hello_ok.schema.json", "example": "valid/hello_ok.json", "expect": "valid" },
+    { "schema": "device_cert.schema.json", "example": "valid/device_cert.json", "expect": "valid" },
+    { "schema": "step.schema.json", "example": "valid/step.json", "expect": "valid" },
+    { "schema": "presence_sub.schema.json", "example": "valid/presence_sub.json", "expect": "valid" },
+    { "schema": "presence.schema.json", "example": "valid/presence.json", "expect": "valid" },
+    { "schema": "infer.schema.json", "example": "valid/infer.json", "expect": "valid" },
+    { "schema": "chunk.schema.json", "example": "valid/chunk.json", "expect": "valid" },
+    { "schema": "done.schema.json", "example": "valid/done.json", "expect": "valid" },
+    { "schema": "embed.schema.json", "example": "valid/embed.json", "expect": "valid" },
+    { "schema": "embed_result.schema.json", "example": "valid/embed_result.json", "expect": "valid" },
+    { "schema": "cancel.schema.json", "example": "valid/cancel.json", "expect": "valid" },
+    { "schema": "revoke.schema.json", "example": "valid/revoke.json", "expect": "valid" },
+    { "schema": "ping.schema.json", "example": "valid/ping.json", "expect": "valid" },
+    { "schema": "pong.schema.json", "example": "valid/pong.json", "expect": "valid" },
+    { "schema": "error.schema.json", "example": "valid/error.json", "expect": "valid" },
+    { "schema": "pair_request.schema.json", "example": "valid/pair_request.json", "expect": "valid" },
+    { "schema": "pair_ok.schema.json", "example": "valid/pair_ok.json", "expect": "valid" },
+    { "schema": "pass_facts.schema.json", "example": "valid/pass_owner.json", "expect": "valid" },
+    { "schema": "pass_facts.schema.json", "example": "valid/pass_app.json", "expect": "valid" },
+    { "schema": "pass_facts.schema.json", "example": "valid/pass_guest.json", "expect": "valid" },
+
+    {
+      "schema": "hello.schema.json",
+      "example": "invalid/hello_missing_pass.json",
+      "expect": "invalid",
+      "reason": "missing required property 'pass'"
+    },
+    {
+      "schema": "hello.schema.json",
+      "example": "invalid/hello_wrong_v_type.json",
+      "expect": "invalid",
+      "reason": "'v' must be the integer 1, not the string \"1\""
+    },
+    {
+      "schema": "hello.schema.json",
+      "example": "invalid/hello_unknown_property.json",
+      "expect": "invalid",
+      "reason": "additionalProperties: false rejects unknown top-level field 'lan_ip'"
+    },
+    {
+      "schema": "infer.schema.json",
+      "example": "invalid/infer_bad_model_type.json",
+      "expect": "invalid",
+      "reason": "'model' must be a string ('id' or \"auto\"), not a number"
+    },
+    {
+      "schema": "infer.schema.json",
+      "example": "invalid/infer_bad_request_id.json",
+      "expect": "invalid",
+      "reason": "'request_id' must be a UUIDv7"
+    },
+    {
+      "schema": "error.schema.json",
+      "example": "invalid/error_unknown_code.json",
+      "expect": "invalid",
+      "reason": "'code' is not one of the error codes defined in PROTOCOL.md §3"
+    },
+    {
+      "schema": "presence.schema.json",
+      "example": "invalid/presence_negative_queue_depth.json",
+      "expect": "invalid",
+      "reason": "'queue_depth' must be >= 0"
+    },
+    {
+      "schema": "device_cert.schema.json",
+      "example": "invalid/device_cert_missing_owner_sig.json",
+      "expect": "invalid",
+      "reason": "missing required property 'owner_sig'"
+    },
+    {
+      "schema": "device_cert.schema.json",
+      "example": "invalid/device_cert_unknown_platform.json",
+      "expect": "invalid",
+      "reason": "'platform' is not one of macos|ios|android|linux|windows"
+    },
+    {
+      "schema": "revoke.schema.json",
+      "example": "invalid/revoke_missing_sig.json",
+      "expect": "invalid",
+      "reason": "revocation object is missing required property 'sig'"
+    },
+    {
+      "schema": "chunk.schema.json",
+      "example": "invalid/chunk_missing_request_id.json",
+      "expect": "invalid",
+      "reason": "missing required property 'request_id'"
+    },
+    {
+      "schema": "step.schema.json",
+      "example": "invalid/step_unknown_kind.json",
+      "expect": "invalid",
+      "reason": "'kind' is not one of the step kinds defined in PROTOCOL.md §4"
+    },
+    {
+      "schema": "pass_facts.schema.json",
+      "example": "invalid/pass_app_missing_app_id.json",
+      "expect": "invalid",
+      "reason": "kind \"app\" requires 'app_id' per PROTOCOL.md §5"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "kind": "daydream",
+  "est_prompt_tokens": 100,
+  "max_output_tokens": 100,
+  "privacy": "devices_only",
+  "latency_budget_ms": 1000,
+  "trace_id": "9c8f6a2e-6b1a-4e0e-9b6b-9a2f1c0d3e4f"
+}

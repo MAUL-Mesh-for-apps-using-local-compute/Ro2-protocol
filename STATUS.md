@@ -1,0 +1,50 @@
+# Rule of Two build status
+
+Statuses: `TODO`, `IN_PROGRESS`, `PASSED`, `PASS_WITH_NOTE`, `BLOCKED`, `WAITING_HUMAN`. The agent updates this file at every gate change (see `CLAUDE.md`).
+
+This repo is scoped to the Rule of Two protocol, its reference implementation, and thin client SDKs — see `docs/decisions/0004-scope-repo-to-protocol-and-reference-implementation.md` for what that means and why (and the mapping back to the broader build kit's original gate numbering, if you're wondering where something like "the Mac hub app" or "billing" went).
+
+| Gate | Title | Type | Status | Updated | Notes |
+| --- | --- | --- | --- | --- | --- |
+| G0.1 | Repository and tooling | AUTO | PASSED | 2026-12-20 | |
+| G0.2 | CI | AUTO | PASSED | 2026-12-20 | PR #1, run 50597006917, all 5 checks green |
+| G0.3 | Research verification | AUTO | PASS_WITH_NOTE | 2026-12-20 | biscuit-auth exact patch version unresolved by design (no network access in sandbox); verified-facts.md trimmed to protocol-relevant topics per ADR 0004 |
+| G0.4 | Protocol spec and schemas | AUTO | PASSED | 2026-12-20 | 34/34 conformance vectors pass |
+| G1.1 | Framing and messages | AUTO | TODO | | |
+| G1.2 | Identity | AUTO | TODO | | |
+| G1.3 | Passes and revocation | AUTO, hard | TODO | | |
+| G1.4 | Transport | AUTO | TODO | | |
+| G1.5 | Simulated mesh | AUTO | TODO | | |
+| G1.6 | Router v1 | AUTO, hard | TODO | | |
+| G1.7 | Client and hub modes | AUTO | TODO | | |
+| G2.1 | llama.cpp backend | AUTO | TODO | | |
+| G2.2 | CLI v1 | AUTO | TODO | | |
+| G2.3 | Pairing | AUTO | TODO | | |
+| G2.4 | Reference model config | AUTO | TODO | | |
+| G2.5 | Two-machine test | DEVICE | TODO | | |
+| G3.1 | Swift package (MAULClient) | AUTO | TODO | | |
+| G3.2 | Kotlin core library | AUTO | TODO | | |
+| G3.3 | Discovery parity | AUTO + DEVICE | TODO | | |
+| G3.4 | JS/TS client | AUTO | TODO | | |
+| G3.5 | Python client | AUTO | TODO | | |
+| G3.6 | MCP and IDE recipes | AUTO | TODO | | |
+| G4.1 | Headless hub daemon | AUTO | TODO | | |
+| G4.2 | GPU backends | AUTO + DEVICE | TODO | | |
+| G4.3 | Multi-hub scheduling | AUTO | TODO | | |
+| G4.4 | Router v2 — escalation | AUTO | TODO | | |
+| G5.1 | Protocol docs and site | AUTO | TODO | | |
+| G5.2 | Repo polish | AUTO | TODO | | |
+| G5.3 | Public repository launch | HUMAN | TODO | | |
+| G6.1 | Benchmark harness | AUTO | TODO | | |
+| G6.2 | Benchmark on real hardware | DEVICE | TODO | | |
+| G7.1 | Security review | AUTO + HUMAN | TODO | | |
+| G7.2 | Reliability | AUTO | TODO | | |
+| G7.3 | Performance | AUTO + DEVICE | TODO | | |
+| G7.4 | Package releases 1.0 | HUMAN + AUTO | TODO | | |
+
+## Session log
+<!-- The agent appends: date · gates passed · gates blocked · next human actions -->
+
+**2026-12-20** — Gates passed: G0.1 (repository and tooling), G0.2 (CI), G0.3 (research verification, PASS_WITH_NOTE), G0.4 (protocol spec and schemas). All of Level 0 is complete.
+
+**2026-12-20 (later same day)** — Maintainer clarified this repo's scope: protocol + reference implementation + thin SDKs only, not the for-profit MAUL product (consumer apps, companion apps, services, billing, vendor-specific on-device AI providers). Rewrote `GATES.md`/`STATUS.md` with a new, narrower gate list (see `docs/decisions/0004-scope-repo-to-protocol-and-reference-implementation.md` for the full mapping from the old build-kit numbering); trimmed `ARCHITECTURE.md`, `HUMAN_TASKS.md`, `docs/research/verified-facts.md` to match; removed `PRODUCT.md` (pure product spec, not normative for the protocol). No gates' pass/fail status changed, only what's tracked going forward. Next up: G1.1 (`maul-proto` framing and messages). Nothing needs the maintainer yet.

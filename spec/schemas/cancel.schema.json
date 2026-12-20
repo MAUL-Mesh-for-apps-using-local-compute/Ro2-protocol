@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/cancel.schema.json",
+  "title": "Rule of Two v1 — cancel (apprentice to master, PROTOCOL.md §3)",
+  "type": "object",
+  "required": ["type", "v", "request_id"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "cancel" },
+    "v": { "const": 1 },
+    "request_id": { "$ref": "common.schema.json#/$defs/uuidv7" }
+  }
+}

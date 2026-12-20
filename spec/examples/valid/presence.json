@@ -1,0 +1,11 @@
+{
+  "type": "presence",
+  "v": 1,
+  "models_loaded": ["balanced-8b-q4"],
+  "free_memory_mb": 4096,
+  "queue_depth": 0,
+  "on_power": true,
+  "thermal": "nominal",
+  "p50_latency_ms": 420,
+  "network": "lan"
+}

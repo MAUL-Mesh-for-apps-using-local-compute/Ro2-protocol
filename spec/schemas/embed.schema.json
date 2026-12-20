@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/embed.schema.json",
+  "title": "Rule of Two v1 — embed (apprentice to master, PROTOCOL.md §3)",
+  "type": "object",
+  "required": ["type", "v", "request_id", "model", "input"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "embed" },
+    "v": { "const": 1 },
+    "request_id": { "$ref": "common.schema.json#/$defs/uuidv7" },
+    "model": { "type": "string", "minLength": 1 },
+    "input": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    }
+  }
+}

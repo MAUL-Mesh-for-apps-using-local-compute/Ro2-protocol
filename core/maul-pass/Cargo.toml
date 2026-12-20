@@ -1,0 +1,9 @@
+[package]
+name = "maul-pass"
+description = "Biscuit-backed passes and revocation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

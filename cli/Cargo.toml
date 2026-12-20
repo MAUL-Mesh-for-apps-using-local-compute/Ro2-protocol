@@ -1,0 +1,13 @@
+[package]
+name = "maul"
+description = "The maul command-line tool: pair, inspect, chat, route-explain, bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "maul"
+path = "src/main.rs"
+
+[dependencies]

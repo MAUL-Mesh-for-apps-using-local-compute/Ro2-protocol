@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/chunk.schema.json",
+  "title": "Rule of Two v1 — chunk (master to apprentice, PROTOCOL.md §3)",
+  "type": "object",
+  "required": ["type", "v", "request_id", "delta"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "chunk" },
+    "v": { "const": 1 },
+    "request_id": { "$ref": "common.schema.json#/$defs/uuidv7" },
+    "delta": {
+      "type": "object",
+      "properties": {
+        "content": { "type": ["string", "null"] },
+        "tool_calls": { "type": "array" },
+        "reasoning": { "type": ["string", "null"] }
+      }
+    },
+    "index": { "type": "integer", "minimum": 0 }
+  }
+}

@@ -1,0 +1,9 @@
+[package]
+name = "maul-proto"
+description = "Rule of Two framing and message types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

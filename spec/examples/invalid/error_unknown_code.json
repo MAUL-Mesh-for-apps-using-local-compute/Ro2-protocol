@@ -1,0 +1,6 @@
+{
+  "type": "error",
+  "v": 1,
+  "code": "totally_fine_actually",
+  "message": "not a real error code"
+}

@@ -1,0 +1,9 @@
+[package]
+name = "maul-hub"
+description = "Hub (master) runtime: scheduler, backends, quotas"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

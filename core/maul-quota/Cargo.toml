@@ -1,0 +1,9 @@
+[package]
+name = "maul-quota"
+description = "Quota and rate-limit accounting"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

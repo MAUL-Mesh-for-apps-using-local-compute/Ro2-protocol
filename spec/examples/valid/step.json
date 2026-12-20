@@ -1,0 +1,10 @@
+{
+  "kind": "extract",
+  "est_prompt_tokens": 850,
+  "max_output_tokens": 256,
+  "needs": ["tool_calling", "json_schema"],
+  "data_locality": "phone",
+  "privacy": "devices_only",
+  "latency_budget_ms": 1500,
+  "trace_id": "9c8f6a2e-6b1a-4e0e-9b6b-9a2f1c0d3e4f"
+}

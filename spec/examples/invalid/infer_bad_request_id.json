@@ -1,0 +1,15 @@
+{
+  "type": "infer",
+  "v": 1,
+  "request_id": "not-a-uuid",
+  "step": {
+    "kind": "plan",
+    "est_prompt_tokens": 1200,
+    "max_output_tokens": 512,
+    "privacy": "devices_only",
+    "latency_budget_ms": 4000,
+    "trace_id": "9c8f6a2e-6b1a-4e0e-9b6b-9a2f1c0d3e4f"
+  },
+  "model": "auto",
+  "body": { "stream": true }
+}

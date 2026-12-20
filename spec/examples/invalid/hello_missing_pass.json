@@ -1,0 +1,11 @@
+{
+  "type": "hello",
+  "v": 1,
+  "versions": [1],
+  "device_cert": "ZGV2aWNlLWNlcnQtYnl0ZXM=",
+  "client": {
+    "sdk": "swift",
+    "sdk_version": "1.2.0",
+    "os": "ios 27.1"
+  }
+}

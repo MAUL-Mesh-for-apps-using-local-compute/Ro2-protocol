@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/hello_ok.schema.json",
+  "title": "Rule of Two v1 — hello_ok (master to apprentice, PROTOCOL.md §2)",
+  "type": "object",
+  "required": ["type", "v", "version", "device_cert", "hub", "capabilities", "quota"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "hello_ok" },
+    "v": { "const": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "device_cert": { "$ref": "common.schema.json#/$defs/base64" },
+    "hub": {
+      "type": "object",
+      "required": ["name", "platform", "hub_version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "platform": { "$ref": "common.schema.json#/$defs/platform" },
+        "hub_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "required": ["models", "max_concurrent", "features"],
+      "additionalProperties": false,
+      "properties": {
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "context", "tools", "json_schema", "vision", "reasoning"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "context": { "type": "integer", "minimum": 1 },
+              "tools": { "type": "boolean" },
+              "json_schema": { "type": "boolean" },
+              "vision": { "type": "boolean" },
+              "reasoning": { "type": "boolean" }
+            }
+          }
+        },
+        "max_concurrent": { "type": "integer", "minimum": 1 },
+        "features": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "quota": {
+      "type": "object",
+      "required": ["requests_per_min", "seconds_left_today"],
+      "additionalProperties": false,
+      "properties": {
+        "requests_per_min": { "type": "integer", "minimum": 0 },
+        "seconds_left_today": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  }
+}

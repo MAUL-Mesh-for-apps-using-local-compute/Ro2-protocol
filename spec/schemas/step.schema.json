@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maul.dev/schemas/rule-of-two/v1/step.schema.json",
+  "title": "Rule of Two v1 — step metadata (PROTOCOL.md §4)",
+  "type": "object",
+  "required": ["kind", "est_prompt_tokens", "max_output_tokens", "privacy", "latency_budget_ms", "trace_id"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": { "$ref": "common.schema.json#/$defs/stepKind" },
+    "est_prompt_tokens": { "type": "integer", "minimum": 0 },
+    "max_output_tokens": { "type": "integer", "minimum": 0 },
+    "needs": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/need" },
+      "uniqueItems": true
+    },
+    "data_locality": { "$ref": "common.schema.json#/$defs/dataLocality" },
+    "privacy": { "$ref": "common.schema.json#/$defs/privacy" },
+    "latency_budget_ms": { "type": "integer", "minimum": 0 },
+    "trace_id": { "type": "string", "minLength": 1 }
+  }
+}

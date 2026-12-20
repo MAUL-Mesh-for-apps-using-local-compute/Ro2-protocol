@@ -1,0 +1,5 @@
+{
+  "type": "presence_sub",
+  "v": 1,
+  "interval_ms": 5000
+}

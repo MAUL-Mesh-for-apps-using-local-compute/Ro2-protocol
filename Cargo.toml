@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = [
+  "core/maul-proto",
+  "core/maul-identity",
+  "core/maul-pass",
+  "core/maul-net",
+  "core/maul-router",
+  "core/maul-hub",
+  "core/maul-client",
+  "core/maul-quota",
+  "core/maul-telemetry",
+  "core/maul-sim",
+  "core/maul-ffi",
+  "cli",
+  "hubd",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/maul-dev/maul"
+
+[profile.release]
+lto = true

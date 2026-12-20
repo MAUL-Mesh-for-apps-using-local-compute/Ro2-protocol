@@ -1,0 +1,26 @@
+# Tasks only the maintainer can do
+
+The agent adds detailed, numbered steps here whenever a gate is `WAITING_HUMAN`. This list is what is known in advance, so you can start early. Costs are approximate; check current prices.
+
+This repo is scoped to the Rule of Two protocol, its reference implementation, and thin client SDKs (see `docs/decisions/0004-scope-repo-to-protocol-and-reference-implementation.md`). Tasks that only made sense for the separate, for-profit MAUL product (Apple Developer Program/notarization for a Mac app, Stripe, Play Console, APNs/Firebase, cloud hosting for services) have been removed from this list — they belong to that product's own `HUMAN_TASKS.md` if and when that repo exists.
+
+## Before you start (recommended now)
+- [ ] **A second machine (Mac, Linux box, or both) for the two-machine conformance test (G2.5)** and multi-hardware benchmark runs (G6.2). Development works on a single machine; these specific gates need two.
+- [ ] **A real iPhone and a real Android phone** for the discovery-parity device checks (G3.3).
+- [ ] **GitHub organization/repo name** check — confirm `Ro2-protocol` (or whatever name you settle on) is the name you want public before G5.3.
+- [ ] **Trademark search** for "Rule of Two" if you plan to use it as a project/brand name beyond this repo. Consult a lawyer before relying on it commercially.
+- [ ] **Package registry accounts** for the 1.0 release gate (G7.4): crates.io, an Apple Developer account for SwiftPM/XCFramework signing (if required by then), a Maven Central / Sonatype account, an npm account, a PyPI account.
+
+## Needed by level
+| Gate | What you need to do | Why |
+| --- | --- | --- |
+| G2.5 | Run the two-machine test script on two computers | Real network behaviour |
+| G3.3 | Run the discovery checklist on a real iPhone and a real Android phone | Real local-network permission behaviour |
+| G4.2 | Provide (or point at a cloud) NVIDIA GPU machine for the CUDA/Vulkan backend smoke test | GPU backend verification |
+| G5.3 | Make the repository public, tag the first release | Agent never publishes or posts for you |
+| G6.2 | Run the benchmark on real hardware | Honest, reproducible numbers |
+| G7.1 | Optionally engage an external security auditor before 1.0 | Independent verification |
+| G7.4 | Create/confirm accounts on crates.io, Maven Central, npm, PyPI (and Apple's tooling if SwiftPM signing needs it) | Publish the 1.0 packages |
+
+## Waiting now
+<!-- The agent writes current asks here with exact steps -->
