@@ -27,6 +27,15 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-pass` | `serde` (+`derive`), `serde_json` | 1.0.230 / 1.0.157 | MIT OR Apache-2.0 | (De)serialize `PassFacts`; canonical revocation signing bytes | G1.3 |
 | `maul-pass` | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | Typed `PassError` | G1.3 |
 | `maul-pass` (dev) | `maul-identity` (path) | 0.1.0 | MIT | Generates owner keypairs in tests | G1.3 |
+| `maul-net` | `iroh` | 1.7.0 | MIT OR Apache-2.0 | QUIC/P2P transport (endpoints, ALPN, streams, relay), per `ARCHITECTURE.md` §5 | G1.4 |
+| `maul-net` | `iroh` (transitive: `webpki-roots`) | 1.7.0 | CDLA-Permissive-2.0 | Bundled Mozilla root CA certs for relay/DNS TLS; allowed per `docs/decisions/0007-allow-cdla-permissive-license.md` | G1.4 |
+| `maul-net` | `maul-proto` (path) | 0.1.0 | MIT | Shares the frame codec and `Message` types between the sync and async (iroh) transports | G1.4 |
+| `maul-net` | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | Typed `NetError` | G1.4 |
+| `maul-net` | `serde_json` | 1.0.157 | MIT OR Apache-2.0 | `NetError::InvalidJson` conversion at the async decode boundary | G1.4 |
+| `maul-net` (dev) | `iroh` (`test-utils` feature) | 1.7.0 | MIT OR Apache-2.0 | Spins up a local relay server in tests, for the "relays forced" acceptance check | G1.4 |
+| `maul-net` (dev) | `iroh-relay` | 1.7.0 | MIT OR Apache-2.0 | `CaTlsConfig::insecure_skip_verify()` for the test relay's self-signed cert (test-only; never reachable from `NetEndpoint`'s production API) | G1.4 |
+| `maul-net` (dev) | `tokio` | 1.54.2 | MIT | Async test runtime (`#[tokio::test]`) | G1.4 |
+| `maul-net` (dev) | `tracing`, `tracing-subscriber` (+`env-filter`) | 0.1.45 / 0.3.24 | MIT | Debug logging for diagnosing relay-path test flakiness | G1.4 |
 
 ## Non-Rust tooling dependencies
 
