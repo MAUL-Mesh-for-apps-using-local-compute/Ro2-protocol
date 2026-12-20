@@ -1,10 +1,12 @@
-//! Device identity, certificates and the owner root.
-//!
-//! Placeholder crate scaffolded at gate G0.1; implemented starting at its
-//! owning gate in `GATES.md`.
+//! Device identity, certificates and the owner root, per `PROTOCOL.md` §6
+//! and `ARCHITECTURE.md` §4.
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_compiles() {}
-}
+pub mod cert;
+pub mod error;
+pub mod owner;
+pub mod signer;
+
+pub use cert::DeviceCert;
+pub use error::IdentityError;
+pub use owner::{verify_owner_signature, OwnerRoot};
+pub use signer::{verify_device_signature, DeviceSigner, SoftwareSigner};

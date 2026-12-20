@@ -13,6 +13,13 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-proto` (dev) | `proptest` | 1.12.0 | MIT OR Apache-2.0 | 10,000-case property tests for frame round-tripping, per G1.1's acceptance check | G1.1 |
 | `maul-proto/fuzz` (dev-only, not shipped; standalone Cargo workspace) | `libfuzzer-sys` | 0.4.13 | (MIT OR Apache-2.0) AND NCSA | `cargo-fuzz` harness for the `frame_decode` fuzz target, per G1.1's acceptance check. NCSA allowed for fuzz-only tooling per `docs/decisions/0006-ncsa-license-for-fuzz-tooling.md` | G1.1 |
 | `maul-proto/fuzz` (dev-only, not shipped) | `arbitrary` | 1.5.0 | MIT OR Apache-2.0 | Transitive dep of `libfuzzer-sys` (raw-byte fuzz input) | G1.1 |
+| `maul-identity` | `maul-proto` (path) | 0.1.0 | MIT | Reuses `V1` and `Platform` so the device certificate shape matches `maul-proto`'s message types | G1.2 |
+| `maul-identity` | `ed25519-dalek` (+`rand_core`, `pkcs8`) | 3.0.0 | BSD-3-Clause | Owner root keypair (Ed25519), per `ARCHITECTURE.md` §4 | G1.2 |
+| `maul-identity` | `p256` (+`ecdsa`) | 0.14.0 | Apache-2.0 OR MIT | Device hardware-key signer (P-256), matching Secure Enclave/Keystore, per `PROTOCOL.md` §6 | G1.2 |
+| `maul-identity` | `data-encoding` | 2.11.1 | MIT | Base32 recovery codes, Base64 cert fields | G1.2 |
+| `maul-identity` | `rand` | 0.10.5 | MIT OR Apache-2.0 | `CryptoRng` source (`rand::rng()`) for key generation | G1.2 |
+| `maul-identity` | `serde` (+`derive`), `serde_json` | 1.0.230 / 1.0.157 | MIT OR Apache-2.0 | (De)serialize `DeviceCert`; canonical signing bytes | G1.2 |
+| `maul-identity` | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | Typed `IdentityError` | G1.2 |
 
 ## Non-Rust tooling dependencies
 
