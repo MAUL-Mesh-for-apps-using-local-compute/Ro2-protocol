@@ -2104,6 +2104,10 @@ version = "0.1.0"
 [[package]]
 name = "maul-router"
 version = "0.1.0"
+dependencies = [
+ "maul-proto",
+ "proptest",
+]
 
 [[package]]
 name = "maul-sim"

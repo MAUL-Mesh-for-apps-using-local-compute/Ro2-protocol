@@ -41,6 +41,8 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-sim` | `rand_chacha` | 0.10.1 | MIT OR Apache-2.0 | Seeded, reproducible RNG (`ChaCha8Rng`) — the determinism this gate's acceptance check requires | G1.5 |
 | `maul-sim` | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | Typed `SimError` | G1.5 |
 | `maul-sim` (dev) | `uuid`, `serde_json` | 1.29.3 / 1.0.157 | MIT OR Apache-2.0 | Build `Infer` request fixtures in the acceptance test | G1.5 |
+| `maul-router` | `maul-proto` (path) | 0.1.0 | MIT | Reuses `Step`, `Message`, `Thermal`, `NetworkPath`, `Privacy`, `DataLocality` types for placement decisions | G1.6 |
+| `maul-router` (dev) | `proptest` | 1.12.0 | MIT OR Apache-2.0 | `devices_only_never_yields_a_cloud_target` property test, per G1.6's acceptance check | G1.6 |
 
 ## Non-Rust tooling dependencies
 
