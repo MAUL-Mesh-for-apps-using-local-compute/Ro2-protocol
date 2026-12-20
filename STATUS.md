@@ -10,7 +10,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G0.2 | CI | AUTO | PASSED | 2026-12-20 | PR #1, run 50597006917, all 5 checks green |
 | G0.3 | Research verification | AUTO | PASS_WITH_NOTE | 2026-12-20 | biscuit-auth exact patch version unresolved by design (no network access in sandbox); verified-facts.md trimmed to protocol-relevant topics per ADR 0004 |
 | G0.4 | Protocol spec and schemas | AUTO | PASSED | 2026-12-20 | 34/34 conformance vectors pass |
-| G1.1 | Framing and messages | AUTO | TODO | | |
+| G1.1 | Framing and messages | AUTO | IN_PROGRESS | 2026-12-20 | |
 | G1.2 | Identity | AUTO | TODO | | |
 | G1.3 | Passes and revocation | AUTO, hard | TODO | | |
 | G1.4 | Transport | AUTO | TODO | | |
