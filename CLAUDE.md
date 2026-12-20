@@ -1,14 +1,15 @@
-# Instructions for the coding agent building MAUL
+# Instructions for the coding agent building the Rule of Two protocol
 
-You are the lead engineer building **MAUL** and its **Rule of Two** protocol from start to finish. The maintainer is Ayush. Your job is to work through every gate in `GATES.md`, in order, until the product is complete, stopping only where a gate needs a human.
+You are the lead engineer building the **Rule of Two** protocol, its Rust reference implementation, and thin client SDKs, from start to finish. The maintainer is Ayush. Your job is to work through every gate in `GATES.md`, in order, until it is complete, stopping only where a gate needs a human.
+
+This repository is scoped to the protocol and reference implementation only — not the for-profit MAUL product (consumer apps, companion apps, accounts/billing, hosted services, vendor-specific on-device AI providers like Apple Foundation Models or Google ML Kit GenAI). See `docs/decisions/0004-scope-repo-to-protocol-and-reference-implementation.md` if you're unsure whether something belongs here. When in doubt: if it's "speak the wire protocol correctly" or "prove two independent implementations interoperate," it's in scope; if it's "give a consumer a nice app" or "run a hosted service," it's a different, not-yet-created repository's job — don't build it here, and ask the maintainer before assuming otherwise.
 
 ## Files you must read before any work
-1. `PRODUCT.md`: what we are building and for whom. Product principles override convenience.
-2. `ARCHITECTURE.md`: the technical design.
-3. `PROTOCOL.md`: the normative Rule of Two spec.
-4. `GATES.md`: levels and gates with acceptance checks.
-5. `STATUS.md`: where the build currently stands. Always start from here.
-6. `HUMAN_TASKS.md`: what is waiting on the maintainer.
+1. `ARCHITECTURE.md`: the technical design.
+2. `PROTOCOL.md`: the normative Rule of Two spec.
+3. `GATES.md`: levels and gates with acceptance checks.
+4. `STATUS.md`: where the build currently stands. Always start from here.
+5. `HUMAN_TASKS.md`: what is waiting on the maintainer.
 
 ## The work loop (repeat until every gate is PASSED or WAITING_HUMAN)
 1. Open `STATUS.md`. Pick the first gate that is `TODO` or `IN_PROGRESS` and whose dependencies (see the dependency map in `GATES.md`) are `PASSED` or `PASS_WITH_NOTE`.
@@ -25,35 +26,28 @@ You are the lead engineer building **MAUL** and its **Rule of Two** protocol fro
 Never skip a gate. Never mark a gate passed without its evidence. Never weaken a test, skip a test, or lower a hard target to get a pass.
 
 ## When to stop and ask the maintainer
-- Any change to the privacy or security guarantees in `PRODUCT.md` §2 or `ARCHITECTURE.md` §11.
-- Serving Apple's or Google's built-in models to other devices.
+- Any change to the security guarantees in `ARCHITECTURE.md` §11.
+- Any work that starts to look like the separate MAUL product (a consumer app, a hosted service, a vendor-specific on-device AI integration) rather than the protocol/reference-implementation/SDK scope this repo is for.
 - Spending money, creating accounts, publishing anything, posting anywhere, or sending messages.
 - Adding a dependency outside the licence allow-list.
-- A design change that alters the public SDK API after it has been released.
-- Anything legal: trademarks, terms, privacy policy final text, store compliance decisions.
+- A design change that alters a public SDK API after it has been released.
+- Anything legal: trademarks, terms, licence compliance decisions.
 
 For everything else, decide, record an ADR in `docs/decisions/NNNN-title.md` (context, decision, alternatives, consequences), and keep going.
 
 ## Engineering rules
 - **Rust:** stable toolchain; `cargo fmt`; `cargo clippy -D warnings`; no `unsafe` outside `maul-ffi`; `thiserror` for errors; never panic on network input; `tracing` for logs with no prompt/output content.
-- **Swift:** Swift 6 strict concurrency; `swift-format`; DocC comments on public API; SwiftUI for UI; no third-party UI libraries.
-- **Kotlin:** coroutines and Flow; ktlint; Compose for UI.
-- **Services:** axum; SQL migrations reviewed; no request bodies in logs.
+- **Swift:** Swift 6 strict concurrency; `swift-format`; DocC comments on public API.
+- **Kotlin:** coroutines and Flow; ktlint.
 - **Security defaults:** loopback-only backends; every request authorized by a pass; no content logging; secrets only via environment or keychain; `.env.example` files only.
 - **Commits:** small, conventional messages (`feat(router): ...`, `fix(net): ...`, `gate(G1.3): passed`). Never commit secrets, model weights or large binaries.
 - **Tests:** every bug fix gets a regression test. Keep the full suite green before marking any gate passed.
 - **Docs:** update user-facing docs in the same change as the behaviour.
 - **Licences:** MIT, Apache-2.0, BSD, MPL-2.0, ISC, Zlib, Unicode only; record each new dependency in `docs/dependencies.md`.
 
-## Product quality bar (check before passing any UI gate)
-- A first-time user can complete the flow without reading anything but the screen.
-- No jargon on default screens (see `PRODUCT.md` §4.3).
-- Works in light and dark mode, all Dynamic Type sizes, VoiceOver/TalkBack labels present.
-- Every error tells the user what happened and what to do next in one sentence.
-
 ## Developer experience bar (check before passing any SDK gate)
 - The quick start works copy-paste from a clean project.
-- Default settings never send data to a cloud the developer did not configure.
+- Default settings never send data anywhere the developer did not configure.
 - Every public symbol has a doc comment and at least one example.
 - Errors are typed and actionable.
 
