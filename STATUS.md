@@ -5,7 +5,7 @@ Statuses: `TODO`, `IN_PROGRESS`, `PASSED`, `PASS_WITH_NOTE`, `BLOCKED`, `WAITING
 | Gate | Title | Type | Status | Updated | Notes |
 | --- | --- | --- | --- | --- | --- |
 | G0.1 | Repository and tooling | AUTO | PASS_WITH_NOTE | 2026-12-20 | Linux build/test unverified in this sandbox; closed by G0.2 CI, see ADR 0001 |
-| G0.2 | CI | AUTO | TODO | | |
+| G0.2 | CI | AUTO | IN_PROGRESS | 2026-12-20 | |
 | G0.3 | Research verification | AUTO | TODO | | |
 | G0.4 | Protocol spec and schemas | AUTO | TODO | | |
 | G1.1 | Framing and messages | AUTO | TODO | | |
