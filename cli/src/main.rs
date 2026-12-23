@@ -7,7 +7,7 @@ use clap::{Parser, Subcommand};
 use maul_proto::Platform;
 
 use maul::store::Store;
-use maul::{chat, conformance, devices, hub, identity, paired, pairing, presence, route};
+use maul::{chat, conformance, devices, hub, identity, paired, pairing, presence, route, serve};
 
 #[derive(Parser)]
 #[command(name = "maul", about = "The Rule of Two reference CLI")]
@@ -42,6 +42,16 @@ enum Command {
     },
     /// Shows the hub this device has paired with.
     Devices,
+    /// Serves the local OpenAI-compatible API here, answered by the paired
+    /// hub.
+    Serve {
+        /// Loopback port; 0 picks one.
+        #[arg(long, default_value_t = 0)]
+        http_port: u16,
+        /// Exit when stdin closes, for use as a child process.
+        #[arg(long)]
+        until_stdin_closes: bool,
+    },
     /// Sends one message to the paired hub and streams the reply.
     Chat {
         /// The message to send; omit to read one line from stdin.
@@ -162,6 +172,10 @@ fn main() -> anyhow::Result<()> {
         } => paired::cmd_revoke(&store, &device_id),
         Command::Pair { link } => runtime.block_on(pairing::cmd_pair(&store, &link)),
         Command::Devices => devices::cmd_devices(&store),
+        Command::Serve {
+            http_port,
+            until_stdin_closes,
+        } => runtime.block_on(serve::cmd_serve(&store, http_port, until_stdin_closes)),
         Command::Chat { message } => runtime.block_on(chat::cmd_chat(&store, message)),
         Command::Presence { seconds } => runtime.block_on(presence::cmd_presence(&store, seconds)),
         Command::Route {

@@ -11,5 +11,6 @@ pub mod paired;
 pub mod pairing;
 pub mod presence;
 pub mod route;
+pub mod serve;
 pub mod store;
 pub mod wire;
