@@ -26,7 +26,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G3.2 | Kotlin core library | AUTO | TODO | | |
 | G3.3 | Discovery parity | AUTO + DEVICE | TODO | | |
 | G3.4 | JS/TS client | AUTO | TODO | | |
-| G3.5 | Python client | AUTO | TODO | | |
+| G3.5 | Python client | AUTO | IN_PROGRESS | 2026-12-23 | |
 | G3.6 | MCP and IDE recipes | AUTO | TODO | | |
 | G4.1 | Headless hub daemon | AUTO | TODO | | |
 | G4.2 | GPU backends | AUTO + DEVICE | TODO | | |

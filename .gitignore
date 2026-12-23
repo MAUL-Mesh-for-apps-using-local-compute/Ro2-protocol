@@ -31,3 +31,8 @@ __pycache__/
 .env
 *.pem
 *.p12
+python/maul/maul_ffi.py
+python/maul/*.so
+python/maul/*.dylib
+python/build/
+python/*.egg-info/
