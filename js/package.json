@@ -1,0 +1,14 @@
+{
+  "name": "maul",
+  "version": "0.1.0",
+  "description": "Client for a Rule of Two hub's local OpenAI-compatible endpoint",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./node": { "types": "./node.d.ts", "default": "./node.js" }
+  },
+  "types": "./index.d.ts",
+  "files": ["index.js", "index.d.ts", "node.js", "node.d.ts", "README.md"],
+  "engines": { "node": ">=18" }
+}
