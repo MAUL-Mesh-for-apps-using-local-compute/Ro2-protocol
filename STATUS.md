@@ -24,7 +24,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G2.6 | Local OpenAI-compatible endpoint | AUTO | PASSED | 2026-12-23 | Added by ADR 0013 |
 | G2.5 | Two-machine test | DEVICE | TODO | | Needs relay support and a second machine; SDK work may proceed (ADR 0010) |
 | G3.1 | Swift package (MAULClient) | AUTO | IN_PROGRESS | 2026-12-23 | |
-| G3.2 | Kotlin core library | AUTO | TODO | | |
+| G3.2 | Kotlin core library | AUTO | IN_PROGRESS | 2026-12-24 | Built and tested in CI only |
 | G3.3 | Discovery parity | AUTO + DEVICE | TODO | | |
 | G3.4 | JS/TS client | AUTO | IN_PROGRESS | 2026-12-23 | Mesh access from Node not built |
 | G3.5 | Python client | AUTO | PASS_WITH_NOTE | 2026-12-24 | Examples run in CI; PyPI publishing is part of G7.4 |

@@ -149,3 +149,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Build, test and follow the README from a clean clone
         run: scripts/fresh-clone-test.sh
+
+  android-package:
+    name: android package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-ndk (MIT/Apache-2.0 build tool)
+        run: cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Build native libraries and bindings
+        run: scripts/build-android.sh
+      - name: Unit tests against a real hub, and the sample app
+        run: scripts/android-test.sh
