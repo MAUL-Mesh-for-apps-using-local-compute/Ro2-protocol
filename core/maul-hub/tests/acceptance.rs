@@ -93,6 +93,8 @@ fn cancel_stops_backend_work_within_200ms() {
             Lane::Owner,
             0,
             QuotaLimits::default(),
+            |_| {},
+            |_| {},
         )
         .expect("submit should be admitted");
 
@@ -134,6 +136,8 @@ fn quota_exceeded_returns_quota_exceeded_with_retry_after_ms() {
             Lane::Owner,
             0,
             limits,
+            |_| {},
+            |_| {},
         )
         .expect("first request is within quota");
 
@@ -143,6 +147,8 @@ fn quota_exceeded_returns_quota_exceeded_with_retry_after_ms() {
         Lane::Owner,
         100,
         limits,
+        |_| {},
+        |_| {},
     );
     match result {
         Err(err) => {
@@ -164,7 +170,15 @@ fn guest_pass_requesting_tools_is_rejected() {
     );
 
     let with_tools = infer(serde_json::json!({ "tools": [{"type": "function"}] }));
-    let result = scheduler.submit(with_tools, "guest", Lane::Guest, 0, QuotaLimits::default());
+    let result = scheduler.submit(
+        with_tools,
+        "guest",
+        Lane::Guest,
+        0,
+        QuotaLimits::default(),
+        |_| {},
+        |_| {},
+    );
     match result {
         Err(err) => assert_eq!(err.code, ErrorCode::Unauthorized),
         other => panic!("expected tool use to be rejected for a guest pass, got {other:?}"),
@@ -179,6 +193,8 @@ fn guest_pass_requesting_tools_is_rejected() {
             Lane::Guest,
             0,
             QuotaLimits::default(),
+            |_| {},
+            |_| {},
         )
         .expect("guest requests without tools are admitted");
 }
@@ -201,6 +217,8 @@ fn guest_saturating_its_lane_does_not_block_the_owner_lane() {
             Lane::Guest,
             0,
             QuotaLimits::default(),
+            |_| {},
+            |_| {},
         )
         .expect("first guest request is admitted");
     let second_guest = scheduler.submit(
@@ -209,6 +227,8 @@ fn guest_saturating_its_lane_does_not_block_the_owner_lane() {
         Lane::Guest,
         0,
         QuotaLimits::default(),
+        |_| {},
+        |_| {},
     );
     assert!(second_guest.is_err(), "guest lane is already at its cap");
 
@@ -221,6 +241,8 @@ fn guest_saturating_its_lane_does_not_block_the_owner_lane() {
                 Lane::Owner,
                 0,
                 QuotaLimits::default(),
+                |_| {},
+                |_| {},
             )
             .expect("owner's reserved slots are never denied by guest traffic");
     }

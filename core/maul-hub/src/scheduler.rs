@@ -11,7 +11,7 @@ use maul_proto::{Error as ProtoError, Infer, V1};
 use maul_quota::{QuotaDecision, QuotaTracker};
 use uuid::Uuid;
 
-use crate::backend::Backend;
+use crate::backend::{Backend, BackendOutcome};
 use crate::lane::{Lane, LaneScheduler};
 
 pub struct SchedulerConfig {
@@ -82,7 +82,10 @@ impl<B: Backend + 'static> Scheduler<B> {
 
     /// Admits and starts `infer` on a background thread, or returns an
     /// error frame immediately if the guest scope, quota, or lane
-    /// concurrency rejects it.
+    /// concurrency rejects it. `on_delta` is called (on the background
+    /// thread) for every streamed delta, and `on_finish` once, with the
+    /// backend's terminal outcome.
+    #[allow(clippy::too_many_arguments)]
     pub fn submit(
         &self,
         infer: Infer,
@@ -90,6 +93,8 @@ impl<B: Backend + 'static> Scheduler<B> {
         lane: Lane,
         now_ms: u64,
         limits: QuotaLimits,
+        mut on_delta: impl FnMut(maul_proto::Delta) + Send + 'static,
+        on_finish: impl FnOnce(BackendOutcome) + Send + 'static,
     ) -> Result<Uuid, ProtoError> {
         let request_id = infer.request_id;
 
@@ -136,9 +141,10 @@ impl<B: Backend + 'static> Scheduler<B> {
         let backend = Arc::clone(&self.backend);
         let lanes = Arc::clone(&self.lanes);
         let handle = std::thread::spawn(move || {
-            let mut emit = |_delta: maul_proto::Delta| {};
-            let _ = backend.run(&infer, &mut emit, &cancelled_for_thread);
+            let mut emit = |delta: maul_proto::Delta| on_delta(delta);
+            let outcome = backend.run(&infer, &mut emit, &cancelled_for_thread);
             lanes.lock().unwrap().release(lane);
+            on_finish(outcome);
         });
 
         self.in_flight

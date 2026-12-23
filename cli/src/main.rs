@@ -1,7 +1,154 @@
-//! `maul`: pair, inspect, chat, route-explain, bench.
-//!
-//! Placeholder scaffolded at gate G0.1; subcommands land starting at G2.2.
+//! `maul`: the Rule of Two reference CLI — pair, inspect, chat,
+//! route-explain, conformance, per `GATES.md`'s G2.2.
 
-fn main() {
-    println!("maul: not yet implemented (see GATES.md G2.2)");
+mod chat;
+mod conformance;
+mod devices;
+mod hub;
+mod identity;
+mod pairing;
+mod presence;
+mod rfc3339;
+mod route;
+mod store;
+mod wire;
+
+use std::path::PathBuf;
+
+use clap::{Parser, Subcommand};
+use maul_proto::Platform;
+
+use store::Store;
+
+#[derive(Parser)]
+#[command(name = "maul", about = "The Rule of Two reference CLI")]
+struct Cli {
+    /// Overrides the identity/state directory (default: `$MAUL_HOME` or
+    /// `~/.maul`).
+    #[arg(long, global = true)]
+    home: Option<PathBuf>,
+
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Creates this device's identity (owner root, device key, cert).
+    Init {
+        #[arg(long, default_value = "My Device")]
+        name: String,
+        #[arg(long, value_enum, default_value = "macos")]
+        platform: PlatformArg,
+    },
+    /// Starts a reference hub on this device.
+    Hub {
+        #[command(subcommand)]
+        action: HubAction,
+    },
+    /// Pairs this device with a hub announced via `--announce`.
+    Pair {
+        #[arg(long)]
+        announce: PathBuf,
+    },
+    /// Shows the hub this device has paired with.
+    Devices,
+    /// Sends one message to the paired hub and streams the reply.
+    Chat {
+        /// The message to send; omit to read one line from stdin.
+        message: Option<String>,
+    },
+    /// Subscribes to the paired hub's presence for a few seconds.
+    Presence {
+        #[arg(long, default_value_t = 5)]
+        seconds: u64,
+    },
+    /// Explains how a step would be routed, without sending it anywhere.
+    Route {
+        #[arg(long)]
+        explain: bool,
+        #[arg(long, default_value = "other")]
+        kind: String,
+        #[arg(long, default_value_t = 500)]
+        tokens: u32,
+    },
+    /// Runs a handful of live conformance checks against a hub. Without
+    /// `--announce`, targets the already-paired hub.
+    Conformance {
+        #[arg(long)]
+        announce: Option<PathBuf>,
+    },
+}
+
+#[derive(Subcommand)]
+enum HubAction {
+    /// Starts serving (foreground).
+    Start {
+        /// Path to a GGUF model for the `llama-server` backend. Without
+        /// one, a trivial echo backend is used (for pairing/chat smoke
+        /// testing without a real model).
+        #[arg(long)]
+        model: Option<PathBuf>,
+        #[arg(long)]
+        llama_server: Option<PathBuf>,
+        #[arg(long, default_value = "My Hub")]
+        name: String,
+    },
+}
+
+#[derive(Clone, clap::ValueEnum)]
+enum PlatformArg {
+    Macos,
+    Linux,
+    Windows,
+    Ios,
+    Android,
+}
+
+impl From<PlatformArg> for Platform {
+    fn from(value: PlatformArg) -> Self {
+        match value {
+            PlatformArg::Macos => Platform::Macos,
+            PlatformArg::Linux => Platform::Linux,
+            PlatformArg::Windows => Platform::Windows,
+            PlatformArg::Ios => Platform::Ios,
+            PlatformArg::Android => Platform::Android,
+        }
+    }
+}
+
+fn main() -> anyhow::Result<()> {
+    let cli = Cli::parse();
+    let store = Store::open(cli.home);
+
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?;
+
+    match cli.command {
+        Command::Init { name, platform } => {
+            identity::cmd_init(&store, name, platform.into())?;
+            Ok(())
+        }
+        Command::Hub {
+            action:
+                HubAction::Start {
+                    model,
+                    llama_server,
+                    name,
+                },
+        } => runtime.block_on(hub::cmd_hub_start(&store, name, model, llama_server)),
+        Command::Pair { announce } => runtime.block_on(pairing::cmd_pair(&store, &announce)),
+        Command::Devices => devices::cmd_devices(&store),
+        Command::Chat { message } => runtime.block_on(chat::cmd_chat(&store, message)),
+        Command::Presence { seconds } => runtime.block_on(presence::cmd_presence(&store, seconds)),
+        Command::Route {
+            explain: _,
+            kind,
+            tokens,
+        } => route::cmd_route_explain(&kind, tokens),
+        Command::Conformance { announce } => {
+            runtime.block_on(conformance::cmd_conformance(&store, announce.as_deref()))
+        }
+    }
 }

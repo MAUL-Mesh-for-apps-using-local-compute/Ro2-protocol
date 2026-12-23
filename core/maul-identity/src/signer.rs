@@ -36,6 +36,23 @@ impl SoftwareSigner {
             signing_key: SigningKey::generate_from_rng(&mut rand::rng()),
         }
     }
+
+    /// The raw 32-byte P-256 secret scalar. Key material — handle it the
+    /// same way `OwnerRoot::secret_bytes` is handled (`CLAUDE.md`:
+    /// "secrets only via environment or keychain"). Exposed so a caller
+    /// (the CLI's local identity store) can persist this key across
+    /// restarts without this crate knowing anything about storage.
+    pub fn to_bytes(&self) -> [u8; 32] {
+        self.signing_key.to_bytes().into()
+    }
+
+    /// Restores a [`SoftwareSigner`] from bytes exported by
+    /// [`to_bytes`](Self::to_bytes).
+    pub fn from_bytes(bytes: &[u8; 32]) -> Result<Self, IdentityError> {
+        let signing_key = SigningKey::from_bytes(bytes.into())
+            .map_err(|_| IdentityError::MalformedField("hw_secret_key"))?;
+        Ok(Self { signing_key })
+    }
 }
 
 impl DeviceSigner for SoftwareSigner {
@@ -88,6 +105,13 @@ mod tests {
         let err =
             verify_device_signature(&signer.public_key(), b"tampered", &signature).unwrap_err();
         assert_eq!(err, IdentityError::InvalidHwSignature);
+    }
+
+    #[test]
+    fn to_bytes_and_from_bytes_restore_the_same_key() {
+        let signer = SoftwareSigner::generate();
+        let restored = SoftwareSigner::from_bytes(&signer.to_bytes()).unwrap();
+        assert_eq!(signer.public_key(), restored.public_key());
     }
 
     #[test]

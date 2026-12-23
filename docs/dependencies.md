@@ -56,6 +56,18 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-hub` | `serde_json` | 1.0.157 | MIT OR Apache-2.0 | Builds/parses the OpenAI-compatible request/SSE-chunk JSON the `llama-server` adapter speaks | G2.1 |
 | `maul-hub` | `tracing` | 0.1.45 | MIT | Logs backend spawn/restart failures with no prompt/output content | G2.1 |
 | `maul-hub` | `reqwest` (`blocking`, `json`) | 0.13.5 | MIT OR Apache-2.0 | Loopback-only HTTP client to `llama-server`'s OpenAI-compatible endpoint; already in the dependency graph via `iroh` (G1.4), so this adds no new licence surface | G2.1 |
+| `cli` | `maul-hub`, `maul-identity`, `maul-net`, `maul-pass`, `maul-proto`, `maul-router` (path) | 0.1.0 | MIT | Wires every reference-implementation crate into the `maul` binary | G2.2 |
+| `cli` | `clap` (+`derive`) | 4.5.51 | MIT OR Apache-2.0 | Subcommand/flag parsing for `init`/`hub`/`pair`/`devices`/`chat`/`presence`/`route`/`conformance` | G2.2 |
+| `cli` | `anyhow` | 1.0.100 | MIT OR Apache-2.0 | Ergonomic error handling at the CLI boundary (not inside library crates, which keep `thiserror`) | G2.2 |
+| `cli` | `data-encoding` | 2.11.1 | MIT | Base32 pairing codes, Base64 cert/pass/key wire fields | G2.2 |
+| `cli` | `ed25519-dalek` | 3.0.0 | BSD-3-Clause | Already required transitively via `maul-identity`; not called directly, but pinned so the CLI's own Cargo.lock entry matches | G2.2 |
+| `cli` | `hmac`, `sha2` | 0.12.1 / 0.10.9 | MIT OR Apache-2.0 | HMAC-SHA256 pairing proof, per `PROTOCOL.md` §7 | G2.2 |
+| `cli` | `iroh` | 1.7.0 | MIT OR Apache-2.0 | Node key generation/parsing for identities and dialing, already in the workspace via `maul-net` (G1.4) | G2.2 |
+| `cli` | `rand` | 0.10.5 | MIT OR Apache-2.0 | Random bytes for the one-time pairing code | G2.2 |
+| `cli` | `serde` (+`derive`), `serde_json` | 1.0.230 / 1.0.157 | MIT OR Apache-2.0 | On-disk identity/hub state, announce file, device-cert wire encoding | G2.2 |
+| `cli` | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | Typed `StoreError`/`CliIdentityError` | G2.2 |
+| `cli` | `tokio` (`rt-multi-thread`, `macros`, `time`, `sync`) | 1.54.2 | MIT | Async runtime for the hub's connection-serving loop and client dialing | G2.2 |
+| `cli` | `uuid` (+`v7`) | 1.29.3 | MIT OR Apache-2.0 | `owner_id`/`device_id`/`pass_id` generation, `request_id` for `infer` | G2.2 |
 
 ## Non-Rust tooling dependencies
 
