@@ -24,7 +24,7 @@ use maul_hub::{
 use maul_identity::OwnerRoot;
 use maul_net::{MessageStream, NetConnection};
 use maul_pass::{AuthorizationRequest, Operation, PassFacts, PassKind, Tools};
-use maul_proto::common::{ErrorCode, Platform, Sdk};
+use maul_proto::common::ErrorCode;
 use maul_proto::{
     Capabilities as ProtoCapabilities, Chunk, Delta, Done, Error as ProtoError, Hello, HelloOk,
     HubInfo, Infer, Message, ModelInfo, PairOk, PairRequest, Presence, PresenceSub, Quota, Usage,
@@ -92,21 +92,21 @@ impl Backend for EchoBackend {
     }
 }
 
-/// What this hub remembers about the one device it has paired this
-/// session — enough to re-derive effective scopes on every `hello`
-/// without needing to peek inside the (opaque) Biscuit pass token.
+/// Limits on every owner pass this hub issues.
+const RATE_PER_MIN: u32 = 60;
+
+/// What one connection has proved with `hello`. Requests on a connection
+/// without one are refused.
 #[derive(Clone)]
-struct PairedDevice {
+struct Session {
     device_id: String,
-    pass_id: String,
-    lane: Lane,
-    rate_per_min: Option<u32>,
-    daily_seconds: Option<u32>,
+    pass: Vec<u8>,
 }
+
+type SessionSlot = Mutex<Option<Session>>;
 
 struct PairingState {
     code: String,
-    paired: Mutex<Option<PairedDevice>>,
 }
 
 struct HubCtx {
@@ -183,10 +183,7 @@ pub async fn cmd_hub_start(
         owner,
         hub_name,
         scheduler,
-        pairing: PairingState {
-            code: pairing_code,
-            paired: Mutex::new(None),
-        },
+        pairing: PairingState { code: pairing_code },
     });
 
     loop {
@@ -200,6 +197,7 @@ pub async fn cmd_hub_start(
 
 async fn serve_connection(connection: NetConnection, ctx: Arc<HubCtx>) {
     let connection = Arc::new(connection);
+    let session = Arc::new(SessionSlot::default());
     loop {
         let stream = match connection.accept_stream().await {
             Ok(stream) => stream,
@@ -207,8 +205,9 @@ async fn serve_connection(connection: NetConnection, ctx: Arc<HubCtx>) {
         };
         let ctx = Arc::clone(&ctx);
         let connection = Arc::clone(&connection);
+        let session = Arc::clone(&session);
         tokio::spawn(async move {
-            if let Err(error) = handle_stream(stream, &connection, &ctx).await {
+            if let Err(error) = handle_stream(stream, &connection, &session, &ctx).await {
                 tracing_lite_warn(&error);
             }
         });
@@ -226,17 +225,18 @@ fn tracing_lite_warn(error: &anyhow::Error) {
 async fn handle_stream(
     mut stream: MessageStream,
     connection: &NetConnection,
+    session: &SessionSlot,
     ctx: &Arc<HubCtx>,
 ) -> anyhow::Result<()> {
     let remote_id = connection.remote_id().to_string();
     let first = stream.recv().await?;
     match first {
-        Message::Hello(hello) => handle_hello(&mut stream, hello, &remote_id, ctx).await,
+        Message::Hello(hello) => handle_hello(&mut stream, hello, &remote_id, session, ctx).await,
         Message::PairRequest(pair_request) => {
             handle_pair_request(&mut stream, pair_request, ctx).await
         }
-        Message::Infer(infer) => handle_infer(&mut stream, infer, &remote_id, ctx).await,
-        Message::PresenceSub(sub) => handle_presence(&mut stream, sub, ctx).await,
+        Message::Infer(infer) => handle_infer(&mut stream, infer, session, ctx).await,
+        Message::PresenceSub(sub) => handle_presence(&mut stream, sub, session, ctx).await,
         other => {
             send_error(
                 &mut stream,
@@ -267,10 +267,30 @@ async fn send_error(
     Ok(())
 }
 
+fn authorize(session: &Session, ctx: &HubCtx) -> bool {
+    let now = now_rfc3339();
+    let request = AuthorizationRequest {
+        now: &now,
+        resource: &ctx.identity.device_id,
+        operation: Operation::Infer,
+        model: MODEL_ID,
+        connecting_id: &session.device_id,
+        connecting_app_id: None,
+    };
+    maul_pass::authorize(
+        &session.pass,
+        &ctx.owner.public_key(),
+        &request,
+        Vec::<String>::new(),
+    )
+    .is_ok()
+}
+
 async fn handle_hello(
     stream: &mut MessageStream,
     hello: Hello,
     remote_id: &str,
+    slot: &SessionSlot,
     ctx: &Arc<HubCtx>,
 ) -> anyhow::Result<()> {
     let cert = match decode_device_cert(&hello.device_cert) {
@@ -298,38 +318,15 @@ async fn handle_hello(
         .await;
     }
 
-    let paired = ctx.pairing.paired.lock().unwrap().clone();
-    let Some(paired) = paired.filter(|p| p.device_id == cert.device_id) else {
-        return send_error(
-            stream,
-            ErrorCode::Unauthorized,
-            None,
-            "device has not paired with this hub",
-        )
-        .await;
-    };
-
     let pass_bytes = match BASE64.decode(hello.pass.as_bytes()) {
         Ok(bytes) => bytes,
         Err(_) => return send_error(stream, ErrorCode::BadRequest, None, "malformed pass").await,
     };
-    let now = now_rfc3339();
-    let request = AuthorizationRequest {
-        now: &now,
-        resource: &ctx.identity.device_id,
-        operation: Operation::Infer,
-        model: MODEL_ID,
-        connecting_id: &cert.device_id,
-        connecting_app_id: None,
+    let session = Session {
+        device_id: cert.device_id.clone(),
+        pass: pass_bytes,
     };
-    if maul_pass::authorize(
-        &pass_bytes,
-        &ctx.owner.public_key(),
-        &request,
-        Vec::<String>::new(),
-    )
-    .is_err()
-    {
+    if !authorize(&session, ctx) {
         return send_error(
             stream,
             ErrorCode::PassExpired,
@@ -338,6 +335,7 @@ async fn handle_hello(
         )
         .await;
     }
+    *slot.lock().unwrap() = Some(session);
 
     let hello_ok = Message::HelloOk(HelloOk {
         v: V1,
@@ -361,12 +359,11 @@ async fn handle_hello(
             features: vec!["presence".to_string(), "cancel".to_string()],
         },
         quota: Quota {
-            requests_per_min: paired.rate_per_min.unwrap_or(0),
-            seconds_left_today: paired.daily_seconds.map(u64::from),
+            requests_per_min: RATE_PER_MIN,
+            seconds_left_today: None,
         },
     });
     stream.send(&hello_ok).await?;
-    let _ = hello.client.sdk; // acknowledged, not otherwise used by this reference hub
     Ok(())
 }
 
@@ -424,14 +421,14 @@ async fn handle_pair_request(
     let now = unix_now_secs();
     let pass_id = format!("p_{}", Uuid::now_v7().as_simple());
     let facts = PassFacts {
-        pass_id: pass_id.clone(),
+        pass_id,
         kind: PassKind::Owner,
         issuer: ctx.identity.owner_id.clone(),
         grantee: device_id.clone(),
         resource: ctx.identity.device_id.clone(),
         expires: format_unix_secs(now + ONE_YEAR_SECS),
         model_allow: None,
-        rate_per_min: Some(60),
+        rate_per_min: Some(RATE_PER_MIN),
         daily_seconds: None,
         tools: Some(Tools::All),
         app_id: None,
@@ -442,14 +439,6 @@ async fn handle_pair_request(
             return send_error(stream, ErrorCode::Internal, None, &error.to_string()).await
         }
     };
-
-    *ctx.pairing.paired.lock().unwrap() = Some(PairedDevice {
-        device_id: device_id.clone(),
-        pass_id,
-        lane: Lane::Owner,
-        rate_per_min: facts.rate_per_min,
-        daily_seconds: facts.daily_seconds,
-    });
 
     let pair_ok = Message::PairOk(PairOk {
         v: V1,
@@ -470,21 +459,20 @@ enum Event {
 async fn handle_infer(
     stream: &mut MessageStream,
     infer: Infer,
-    remote_id: &str,
+    slot: &SessionSlot,
     ctx: &Arc<HubCtx>,
 ) -> anyhow::Result<()> {
     let request_id = infer.request_id;
-    let paired = ctx.pairing.paired.lock().unwrap().clone();
-    let Some(paired) = paired else {
+    let session = slot.lock().unwrap().clone();
+    let Some(session) = session.filter(|session| authorize(session, ctx)) else {
         return send_error(
             stream,
             ErrorCode::Unauthorized,
             Some(request_id),
-            "no paired device",
+            "send hello with a valid pass first",
         )
         .await;
     };
-    let _ = remote_id;
 
     if infer.model != "auto" && infer.model != MODEL_ID {
         return send_error(
@@ -508,13 +496,13 @@ async fn handle_infer(
     };
 
     let limits = QuotaLimits {
-        rate_per_min: paired.rate_per_min,
-        daily_seconds: paired.daily_seconds,
+        rate_per_min: Some(RATE_PER_MIN),
+        daily_seconds: None,
     };
     let submitted = ctx.scheduler.submit(
         infer.clone(),
-        &paired.pass_id,
-        paired.lane,
+        &session.device_id,
+        Lane::Owner,
         unix_now_secs() * 1000,
         limits,
         on_delta,
@@ -531,6 +519,7 @@ async fn handle_infer(
     let started = std::time::Instant::now();
     let mut index = 0u32;
     let mut completion_tokens = 0u64;
+    let mut peer_open = true;
     loop {
         tokio::select! {
             event = rx.recv() => {
@@ -569,12 +558,16 @@ async fn handle_infer(
                     None => return Ok(()),
                 }
             }
-            frame = stream.recv() => {
+            frame = stream.recv(), if peer_open => {
                 match frame {
                     Ok(Message::Cancel(cancel)) if cancel.request_id == submitted => {
                         ctx.scheduler.cancel(submitted);
                     }
-                    Ok(_) | Err(_) => {}
+                    Ok(_) => {}
+                    Err(_) => {
+                        peer_open = false;
+                        ctx.scheduler.cancel(submitted);
+                    }
                 }
             }
         }
@@ -584,10 +577,20 @@ async fn handle_infer(
 async fn handle_presence(
     stream: &mut MessageStream,
     sub: PresenceSub,
+    slot: &SessionSlot,
     ctx: &Arc<HubCtx>,
 ) -> anyhow::Result<()> {
+    let session = slot.lock().unwrap().clone();
+    if !session.is_some_and(|session| authorize(&session, ctx)) {
+        return send_error(
+            stream,
+            ErrorCode::Unauthorized,
+            None,
+            "send hello with a valid pass first",
+        )
+        .await;
+    }
     let interval = Duration::from_millis(u64::from(sub.interval_ms.unwrap_or(5_000).max(1_000)));
-    let _ = &ctx.hub_name;
     loop {
         let presence = Message::Presence(Presence {
             v: V1,
@@ -604,14 +607,4 @@ async fn handle_presence(
         }
         tokio::time::sleep(interval).await;
     }
-}
-
-#[allow(dead_code)]
-fn unused_platform_marker() -> Platform {
-    Platform::Macos
-}
-
-#[allow(dead_code)]
-fn unused_sdk_marker() -> Sdk {
-    Sdk::Rust
 }
