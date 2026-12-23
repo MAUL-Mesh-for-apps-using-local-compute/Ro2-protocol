@@ -127,6 +127,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build, install and run the example against a real hub
         run: scripts/python-test.sh
+      - name: OpenAI SDK recipe against a real hub
+        run: scripts/recipes-test.sh
 
   js-package:
     name: js package
