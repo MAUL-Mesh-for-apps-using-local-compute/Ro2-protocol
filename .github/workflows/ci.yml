@@ -101,14 +101,19 @@ jobs:
         env:
           RO2_LLAMA_MODEL: ${{ runner.temp }}/model.gguf
 
-  swift-placeholder:
-    name: swift package (placeholder)
+  swift-package:
+    name: swift package
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: swift build
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the XCFramework (iOS device, simulator, macOS universal)
+        run: scripts/build-xcframework.sh
+      - name: Swift tests against a real hub
+        run: scripts/swift-test.sh
+      - name: Build for iOS device and simulator
         working-directory: apple/sdk
-        run: swift build
-      - name: swift test
-        working-directory: apple/sdk
-        run: swift test
+        run: |
+          xcodebuild build -quiet -scheme MAULClient -destination 'generic/platform=iOS'
+          xcodebuild build -quiet -scheme MAULClient -destination 'generic/platform=iOS Simulator'
