@@ -39,8 +39,8 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G6.1 | Benchmark harness | AUTO | TODO | | |
 | G6.2 | Benchmark on real hardware | DEVICE | TODO | | |
 | G7.1 | Security review | AUTO + HUMAN | IN_PROGRESS | 2026-12-24 | Fuzz campaign and maintainer decision on §11 left |
-| G7.2 | Reliability | AUTO | TODO | | |
-| G7.3 | Performance | AUTO + DEVICE | TODO | | |
+| G7.2 | Reliability | AUTO | BLOCKED | 2026-12-24 | Chaos run 98.97% (target >99%); 72 h soak not run |
+| G7.3 | Performance | AUTO + DEVICE | WAITING_HUMAN | 2026-12-24 | Hub target met; phone measurement left |
 | G7.4 | Package releases 1.0 | HUMAN + AUTO | TODO | | |
 
 ## Session log
