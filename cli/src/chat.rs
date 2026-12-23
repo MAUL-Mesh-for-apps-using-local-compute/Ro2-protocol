@@ -4,11 +4,12 @@
 
 use std::io::{BufRead, Write};
 
-use maul_proto::{Infer, Message, Privacy, Step, StepKind, V1};
+use maul_proto::{Infer, Privacy, Step, StepKind, V1};
 use uuid::Uuid;
 
+use maul_client::remote::Session;
+
 use crate::store::Store;
-use crate::wire::{bind_endpoint, parse_direct_addr, send_hello};
 
 pub async fn cmd_chat(store: &Store, message: Option<String>) -> anyhow::Result<()> {
     let identity = store.load_identity()?;
@@ -25,18 +26,10 @@ pub async fn cmd_chat(store: &Store, message: Option<String>) -> anyhow::Result<
         }
     };
 
-    let endpoint = bind_endpoint(&identity).await?;
-    let addr = parse_direct_addr(&hub.node_id, &hub.addr)?;
-    let connection = endpoint.connect(addr).await?;
-
-    let mut hello_stream = connection.open_stream().await?;
-    send_hello(&mut hello_stream, &identity, hub.pass_b64.clone()).await?;
-    hello_stream.finish()?;
-
-    let mut stream = connection.open_stream().await?;
+    let session = Session::connect(&identity, &hub).await?;
     let request_id = Uuid::now_v7();
-    stream
-        .send(&Message::Infer(Infer {
+    let mut reply = session
+        .infer(Infer {
             v: V1,
             request_id,
             step: Step {
@@ -54,25 +47,15 @@ pub async fn cmd_chat(store: &Store, message: Option<String>) -> anyhow::Result<
                 "messages": [{"role": "user", "content": message}],
             }),
             deadline_ms: None,
-        }))
+        })
         .await?;
 
-    loop {
-        match stream.recv().await? {
-            Message::Chunk(chunk) => {
-                if let Some(content) = chunk.delta.content {
-                    print!("{content}");
-                    std::io::stdout().flush()?;
-                }
-            }
-            Message::Done(_) => {
-                println!();
-                return Ok(());
-            }
-            Message::Error(err) => {
-                anyhow::bail!("infer failed: {:?} ({})", err.code, err.message)
-            }
-            other => anyhow::bail!("unexpected frame during chat: {other:?}"),
+    while let Some(delta) = reply.next().await? {
+        if let Some(content) = delta.content {
+            print!("{content}");
+            std::io::stdout().flush()?;
         }
     }
+    println!();
+    Ok(())
 }

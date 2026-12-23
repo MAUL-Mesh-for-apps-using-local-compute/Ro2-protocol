@@ -8,7 +8,6 @@ mod hub;
 mod identity;
 mod pairing;
 mod presence;
-mod rfc3339;
 mod route;
 mod store;
 mod wire;

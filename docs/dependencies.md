@@ -71,6 +71,7 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-identity` | `hmac`, `sha2` | 0.13 / 0.11 | MIT OR Apache-2.0 | HMAC-SHA256 pairing proof, per `PROTOCOL.md` §7; both already in the graph | G2.3 |
 | `maul-proto` | `thiserror` (also used by `link`) | 2.0.21 | MIT OR Apache-2.0 | Typed `LinkError` | G2.3 |
 | `maul-hub` | `maul-identity` (path), `data-encoding`, `rand`, `thiserror` | 0.1.0 / 2.11 / 0.10 / 2.0 | MIT, MIT OR Apache-2.0 | `PairingHost`: code generation, proof and certificate checks | G2.3 |
+| `maul-client` | `iroh`, `data-encoding`, `serde`, `serde_json`, `tokio`, `uuid` (already in the workspace) | MIT OR Apache-2.0; `data-encoding` and `tokio` MIT | Apprentice networking, moved here from `cli` so the SDKs share it | G3.1 |
 
 ## Non-Rust tooling dependencies
 
