@@ -52,10 +52,15 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-hub` | `maul-quota` (path) | 0.1.0 | MIT | Per-pass rate/daily-seconds enforcement | G1.7 |
 | `maul-hub` | `uuid` | 1.29.3 | MIT OR Apache-2.0 | Request IDs, keying in-flight requests | G1.7 |
 | `maul-hub` (dev) | `proptest` | 1.12.0 | MIT OR Apache-2.0 | `guest_traffic_can_never_deny_the_owners_reserved_slots` property test, per G1.7's guest-isolation acceptance check | G1.7 |
-| `maul-hub` (dev) | `serde_json`, `uuid` (+`v7`) | 1.0.157 / 1.29.3 | MIT OR Apache-2.0 | Test fixtures | G1.7 |
+| `maul-hub` (dev) | `uuid` (+`v7`) | 1.29.3 | MIT OR Apache-2.0 | Test fixtures | G1.7 |
+| `maul-hub` | `serde_json` | 1.0.157 | MIT OR Apache-2.0 | Builds/parses the OpenAI-compatible request/SSE-chunk JSON the `llama-server` adapter speaks | G2.1 |
+| `maul-hub` | `tracing` | 0.1.45 | MIT | Logs backend spawn/restart failures with no prompt/output content | G2.1 |
+| `maul-hub` | `reqwest` (`blocking`, `json`) | 0.13.5 | MIT OR Apache-2.0 | Loopback-only HTTP client to `llama-server`'s OpenAI-compatible endpoint; already in the dependency graph via `iroh` (G1.4), so this adds no new licence surface | G2.1 |
 
 ## Non-Rust tooling dependencies
 
 | Tool | Package | Licence | Why | Added at |
 | --- | --- | --- | --- | --- |
 | `spec/test-vectors/validate.py` | `jsonschema` (PyPI) | MIT | JSON Schema Draft 2020-12 validation for the Rule of Two conformance vectors | G0.4 |
+| `maul-hub`'s `llama-integration` test (external binary, not a Cargo dependency) | `llama.cpp` (`llama-server`) | MIT | Reference backend `maul-hub::LlamaBackend` adapts to, per `ARCHITECTURE.md` §3/§7; shelled out to over loopback HTTP, never linked into this repo's binaries | G2.1 |
+| `maul-hub`'s `llama-integration` test (downloaded test fixture, not committed) | `Segilmez06/SmolLM2-135M-Instruct-Q4_K_M-GGUF` model weights (Hugging Face) | Apache-2.0 | Tiny (~100 MB) GGUF model for G2.1's streaming/restart/loopback-binding integration test; pinned to commit `0fbb5f4` and checksum-verified in CI | G2.1 |
