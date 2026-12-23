@@ -240,14 +240,18 @@ impl Backend for LlamaBackend {
                 .and_then(|d| d.get("tool_calls"))
                 .and_then(|t| t.as_array())
                 .cloned();
-            if content.is_some() || tool_calls.is_some() {
-                if content.is_some() {
+            // Thinking models stream their thoughts separately.
+            let reasoning = delta
+                .and_then(|d| d.get("reasoning_content"))
+                .and_then(|r| r.as_str());
+            if content.is_some() || tool_calls.is_some() || reasoning.is_some() {
+                if content.is_some() || reasoning.is_some() {
                     completion_tokens += 1;
                 }
                 emit(Delta {
                     content: content.map(str::to_string),
                     tool_calls,
-                    reasoning: None,
+                    reasoning: reasoning.map(str::to_string),
                 });
             }
             if let Some(reason) = choice.get("finish_reason").and_then(|r| r.as_str()) {

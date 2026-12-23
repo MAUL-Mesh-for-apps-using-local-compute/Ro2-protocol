@@ -29,3 +29,8 @@ uuid = { version = "1.29.3", features = ["v7"] }
 name = "llama_backend"
 path = "tests/llama_backend.rs"
 required-features = ["llama-integration"]
+
+[[test]]
+name = "tool_calling"
+path = "tests/tool_calling.rs"
+required-features = ["llama-integration"]
