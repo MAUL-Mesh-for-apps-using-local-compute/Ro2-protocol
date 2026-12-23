@@ -232,27 +232,12 @@ impl Backend for LlamaBackend {
             let Some(choice) = chunk.get("choices").and_then(|c| c.get(0)) else {
                 continue;
             };
-            let delta = choice.get("delta");
-            let content = delta
-                .and_then(|d| d.get("content"))
-                .and_then(|c| c.as_str());
-            let tool_calls = delta
-                .and_then(|d| d.get("tool_calls"))
-                .and_then(|t| t.as_array())
-                .cloned();
-            // Thinking models stream their thoughts separately.
-            let reasoning = delta
-                .and_then(|d| d.get("reasoning_content"))
-                .and_then(|r| r.as_str());
-            if content.is_some() || tool_calls.is_some() || reasoning.is_some() {
-                if content.is_some() || reasoning.is_some() {
+            if let Some(delta) = choice.get("delta").and_then(map_delta) {
+                // Each content or reasoning delta is one generated token.
+                if delta.content.is_some() || delta.reasoning.is_some() {
                     completion_tokens += 1;
                 }
-                emit(Delta {
-                    content: content.map(str::to_string),
-                    tool_calls,
-                    reasoning: reasoning.map(str::to_string),
-                });
+                emit(delta);
             }
             if let Some(reason) = choice.get("finish_reason").and_then(|r| r.as_str()) {
                 finish_reason = reason.to_string();
@@ -263,5 +248,39 @@ impl Backend for LlamaBackend {
             completion_tokens,
             finish_reason,
         }
+    }
+}
+
+/// Maps one OpenAI streaming `delta` object, or `None` if it carries nothing.
+/// Thinking models stream their thoughts as `reasoning_content`.
+fn map_delta(delta: &serde_json::Value) -> Option<Delta> {
+    let text = |key: &str| delta.get(key).and_then(|v| v.as_str()).map(str::to_string);
+    let mapped = Delta {
+        content: text("content"),
+        tool_calls: delta.get("tool_calls").and_then(|t| t.as_array()).cloned(),
+        reasoning: text("reasoning_content"),
+    };
+    (mapped.content.is_some() || mapped.tool_calls.is_some() || mapped.reasoning.is_some())
+        .then_some(mapped)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::map_delta;
+    use serde_json::json;
+
+    #[test]
+    fn reasoning_content_is_forwarded_as_reasoning() {
+        let delta = map_delta(&json!({"reasoning_content": "hmm"})).unwrap();
+        assert_eq!(delta.reasoning.as_deref(), Some("hmm"));
+        assert_eq!(delta.content, None);
+    }
+
+    #[test]
+    fn content_and_tool_calls_pass_through_and_empty_deltas_are_dropped() {
+        let delta = map_delta(&json!({"content": "hi", "tool_calls": [{"index": 0}]})).unwrap();
+        assert_eq!(delta.content.as_deref(), Some("hi"));
+        assert_eq!(delta.tool_calls, Some(vec![json!({"index": 0})]));
+        assert!(map_delta(&json!({"role": "assistant", "content": null})).is_none());
     }
 }

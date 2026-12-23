@@ -2,9 +2,13 @@
 //! against one model from `models.json`:
 //!
 //! ```text
+//! LLAMA_ARG_CTX_SIZE=4096 RO2_TOOL_TEST=1 \
 //! RO2_LLAMA_SERVER=$(which llama-server) RO2_LLAMA_MODEL=/path/model.gguf \
 //! cargo test -p maul-hub --features llama-integration --test tool_calling -- --nocapture
 //! ```
+//!
+//! `LLAMA_ARG_CTX_SIZE` keeps memory use low enough for an 8 GB machine;
+//! `llama-server` otherwise sizes the context from the model.
 
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
