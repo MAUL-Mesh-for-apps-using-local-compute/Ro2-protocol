@@ -2241,8 +2241,10 @@ name = "maul"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "axum",
  "clap",
  "data-encoding",
+ "futures-util",
  "iroh",
  "maul-client",
  "maul-hub",

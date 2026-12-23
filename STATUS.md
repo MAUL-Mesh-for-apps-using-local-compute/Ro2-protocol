@@ -21,6 +21,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G2.2 | CLI v1 | AUTO | PASSED | 2026-12-23 | PR #4 merged with the maintainer's go-ahead (ordinary merge; the check is not branch-required) after 6 consecutive GitHub-side macOS runner-capacity timeouts on `llama backend integration` (confirmed via job annotations each time, not a code issue); all other 6 CI checks green, and this exact backend was already verified manually against a real `llama-server` in G2.1 |
 | G2.3 | Pairing | AUTO | PASSED | 2026-12-23 | QR code not yet scanned with a camera; link is loopback-only until G2.5 |
 | G2.4 | Reference model config | AUTO | PASSED | 2026-12-23 | One model (ADR 0009); PR #6 |
+| G2.6 | Local OpenAI-compatible endpoint | AUTO | PASSED | 2026-12-23 | Added by ADR 0013 |
 | G2.5 | Two-machine test | DEVICE | TODO | | Needs relay support and a second machine; SDK work may proceed (ADR 0010) |
 | G3.1 | Swift package (MAULClient) | AUTO | IN_PROGRESS | 2026-12-23 | |
 | G3.2 | Kotlin core library | AUTO | TODO | | |

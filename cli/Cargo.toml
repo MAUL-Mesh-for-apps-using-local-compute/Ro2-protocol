@@ -12,6 +12,8 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow = "1.0.100"
+axum = { version = "0.8.9", default-features = false, features = ["tokio", "http1", "json"] }
+futures-util = "0.3"
 maul-client = { version = "0.1.0", path = "../core/maul-client" }
 maul-hub = { version = "0.1.0", path = "../core/maul-hub" }
 maul-identity = { version = "0.1.0", path = "../core/maul-identity" }
@@ -26,6 +28,6 @@ iroh = "1.7.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 thiserror = "2.0.21"
-tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "time", "sync"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "time", "sync", "net"] }
 uuid = { version = "1.29.3", features = ["v7"] }
 qrcode = { version = "0.15", default-features = false, features = ["std"] }

@@ -93,7 +93,7 @@ struct HubCtx {
     identity: Identity,
     owner: OwnerRoot,
     hub_name: String,
-    scheduler: Scheduler<Box<dyn Backend>>,
+    scheduler: Arc<Scheduler<Box<dyn Backend>>>,
     pairing: PairingHost,
     auto_approve: bool,
     /// One approval question on the terminal at a time.
@@ -106,6 +106,7 @@ pub async fn cmd_hub_start(
     model: Option<PathBuf>,
     llama_server: Option<PathBuf>,
     auto_approve: bool,
+    http_port: Option<u16>,
 ) -> anyhow::Result<()> {
     let identity = store.load_identity()?;
     let owner = OwnerRoot::from_secret_bytes(&identity.owner_secret);
@@ -137,13 +138,13 @@ pub async fn cmd_hub_start(
         }
     };
 
-    let scheduler = Scheduler::new(
+    let scheduler = Arc::new(Scheduler::new(
         SchedulerConfig {
             total_concurrency: 4,
             guest_concurrency: 1,
         },
         Arc::new(backend),
-    );
+    ));
 
     let pairing = PairingHost::default();
     let link = PairingLink {
@@ -163,6 +164,27 @@ pub async fn cmd_hub_start(
     println!("{}", qr.render::<unicode::Dense1x2>().build());
     println!("Pair within 5 minutes (single use; restart for a new code):");
     println!("  maul pair '{link}'");
+
+    if let Some(port) = http_port {
+        let listener = crate::http::bind(port).await?;
+        let url = format!("http://{}/v1", listener.local_addr()?);
+        // Random bytes, from the same generator as node keys.
+        let token = data_encoding::HEXLOWER.encode(&iroh::SecretKey::generate().to_bytes());
+        let path = store.dir().join("local-endpoint");
+        store.write_private(&path, format!("{url}\n{token}\n").as_bytes())?;
+        println!("Local API: {url} (token in {})", path.display());
+        let api = crate::http::Api {
+            scheduler: Arc::clone(&scheduler),
+            model: MODEL_ID,
+            token: token.into(),
+            rate_per_min: RATE_PER_MIN,
+        };
+        tokio::spawn(async move {
+            if let Err(error) = crate::http::serve(listener, api).await {
+                eprintln!("[hub] local API stopped: {error}");
+            }
+        });
+    }
 
     let ctx = Arc::new(HubCtx {
         identity,
