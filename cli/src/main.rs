@@ -4,6 +4,7 @@
 mod chat;
 mod conformance;
 mod devices;
+mod http;
 mod hub;
 mod identity;
 mod pairing;
@@ -88,6 +89,11 @@ enum HubAction {
         llama_server: Option<PathBuf>,
         #[arg(long, default_value = "My Hub")]
         name: String,
+        /// Also serve an OpenAI-compatible API on this loopback port (0
+        /// picks one). The URL and token are written to
+        /// `<home>/local-endpoint`.
+        #[arg(long)]
+        http_port: Option<u16>,
         /// Approve pairing requests without asking.
         #[arg(long)]
         yes: bool,
@@ -135,8 +141,16 @@ fn main() -> anyhow::Result<()> {
                     llama_server,
                     name,
                     yes,
+                    http_port,
                 },
-        } => runtime.block_on(hub::cmd_hub_start(&store, name, model, llama_server, yes)),
+        } => runtime.block_on(hub::cmd_hub_start(
+            &store,
+            name,
+            model,
+            llama_server,
+            yes,
+            http_port,
+        )),
         Command::Pair { link } => runtime.block_on(pairing::cmd_pair(&store, &link)),
         Command::Devices => devices::cmd_devices(&store),
         Command::Chat { message } => runtime.block_on(chat::cmd_chat(&store, message)),

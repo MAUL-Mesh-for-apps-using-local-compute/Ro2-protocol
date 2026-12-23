@@ -117,3 +117,13 @@ jobs:
         run: |
           xcodebuild build -quiet -scheme MAULClient -destination 'generic/platform=iOS'
           xcodebuild build -quiet -scheme MAULClient -destination 'generic/platform=iOS Simulator'
+
+  python-package:
+    name: python package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build, install and run the example against a real hub
+        run: scripts/python-test.sh

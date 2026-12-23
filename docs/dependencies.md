@@ -74,6 +74,7 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-client` | `iroh`, `data-encoding`, `serde`, `serde_json`, `tokio`, `uuid` (already in the workspace) | MIT OR Apache-2.0; `data-encoding` and `tokio` MIT | Apprentice networking, moved here from `cli` so the SDKs share it | G3.1 |
 | `maul-ffi` | `uniffi` (`tokio`; `cli` for the generator only) | 0.33.0 | MPL-2.0 | Generates the Swift, Kotlin and Python bindings | G3.1 |
 | `maul-ffi` generator (build time only, not shipped) | `target-lexicon` | 0.13.6 | Apache-2.0 WITH LLVM-exception | Pulled in by `uniffi_bindgen`; allowed by ADR 0011 | G3.1 |
+| `cli` | `axum` 0.8.9, `futures-util` 0.3 (both already in the graph via `iroh`) | as locked | MIT | Local OpenAI-compatible endpoint | G2.6 |
 
 ## Non-Rust tooling dependencies
 

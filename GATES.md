@@ -72,6 +72,10 @@ Performance numbers in gates are targets set before measurement. If a target is 
 - Build: a small `models.json` (or CLI flag) naming one or two small open-weight instruct models with good tool calling (≤ ~4B), purely to exercise the backend adapter and CLI conformance tests — not a RAM-tiered consumer catalog. Check licences permit redistribution and testing.
 - Accept: each entry downloads, verifies checksum, loads in `llama-server`, and passes a 20-prompt tool-calling smoke test.
 
+**G2.6 Local OpenAI-compatible endpoint (AUTO)** — added by ADR 0013
+- Build: `/v1/models` and `/v1/chat/completions` on loopback behind a local token (`ARCHITECTURE.md` §7).
+- Accept: requests without the token are refused; streamed and whole replies work; nothing listens off loopback.
+
 **G2.5 Two-machine test (DEVICE)**
 - Build: script `scripts/two-machine-test.sh` and a checklist.
 - Accept (maintainer runs): hub on machine A, client on machine B, same network and via a relay (direct paths disabled) as the remote path; results pasted into `docs/progress/G2.5.md`.

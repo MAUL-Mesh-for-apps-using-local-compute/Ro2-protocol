@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maul"
+version = "0.1.0"
+description = "Python client for Rule of Two hubs"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+
+[tool.setuptools]
+packages = ["maul"]
+
+[tool.setuptools.package-data]
+maul = ["*.so", "*.dylib", "*.dll"]

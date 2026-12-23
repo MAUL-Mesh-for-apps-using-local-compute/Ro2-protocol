@@ -14,6 +14,11 @@ name = "uniffi-bindgen-swift"
 path = "src/bin/uniffi-bindgen-swift.rs"
 required-features = ["bindgen"]
 
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
 [features]
 # Builds the binding generator; never part of the shipped library.
 bindgen = ["uniffi/cli"]
