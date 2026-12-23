@@ -3,8 +3,10 @@
 
 pub mod backend;
 pub mod lane;
+pub mod llama;
 pub mod scheduler;
 
 pub use backend::{Backend, BackendOutcome};
 pub use lane::{Lane, LaneScheduler};
+pub use llama::{LlamaBackend, LlamaConfig};
 pub use scheduler::{QuotaLimits, Scheduler, SchedulerConfig};
