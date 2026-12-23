@@ -1,0 +1,15 @@
+# systemd user service. Install:
+#   cargo install --path hubd
+#   cp hubd/install/maul-hubd.service ~/.config/systemd/user/
+#   systemctl --user enable --now maul-hubd
+[Unit]
+Description=Rule of Two hub
+After=network-online.target
+
+[Service]
+ExecStart=%h/.cargo/bin/maul-hubd
+Restart=on-failure
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

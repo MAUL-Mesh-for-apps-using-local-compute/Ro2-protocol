@@ -1,25 +1,13 @@
 //! `maul`: the Rule of Two reference CLI — pair, inspect, chat,
 //! route-explain, conformance, per `GATES.md`'s G2.2.
 
-mod chat;
-mod conformance;
-mod devices;
-mod http;
-mod hub;
-mod identity;
-mod paired;
-mod pairing;
-mod presence;
-mod route;
-mod store;
-mod wire;
-
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 use maul_proto::Platform;
 
-use store::Store;
+use maul::store::Store;
+use maul::{chat, conformance, devices, hub, identity, paired, pairing, presence, route};
 
 #[derive(Parser)]
 #[command(name = "maul", about = "The Rule of Two reference CLI")]
@@ -162,7 +150,7 @@ fn main() -> anyhow::Result<()> {
             name,
             model,
             llama_server,
-            yes,
+            hub::terminal_approver(yes),
             http_port,
             hub::Reach { relay, relay_only },
         )),

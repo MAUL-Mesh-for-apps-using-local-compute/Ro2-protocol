@@ -6,6 +6,7 @@
 //! link. This project runs no relay: the hub's owner chooses one.
 
 use std::net::SocketAddr;
+use std::sync::Arc;
 use std::time::Duration;
 
 use data_encoding::BASE64;
@@ -251,11 +252,16 @@ pub async fn pair(identity: &mut Identity, link: &str) -> Result<KnownHub, Remot
     })
 }
 
-/// A connection to a paired hub, after a successful `hello`.
-pub struct Session {
+/// Dropping the last of these closes the connection.
+struct Link {
     // Held so the connection stays up.
     _endpoint: NetEndpoint,
     connection: NetConnection,
+}
+
+/// A connection to a paired hub, after a successful `hello`.
+pub struct Session {
+    link: Arc<Link>,
     /// What the hub said about itself.
     pub hello: HelloOk,
 }
@@ -286,15 +292,17 @@ impl Session {
         };
         stream.finish()?;
         Ok(Self {
-            _endpoint: endpoint,
-            connection,
+            link: Arc::new(Link {
+                _endpoint: endpoint,
+                connection,
+            }),
             hello,
         })
     }
 
     /// Opens a new stream, for requests this type has no method for.
     pub async fn open_stream(&self) -> Result<MessageStream, RemoteError> {
-        Ok(self.connection.open_stream().await?)
+        Ok(self.link.connection.open_stream().await?)
     }
 
     /// Sends one request; read the reply from the returned stream.
@@ -304,6 +312,7 @@ impl Session {
         Ok(Reply {
             stream,
             done: false,
+            _link: Arc::clone(&self.link),
         })
     }
 }
@@ -312,6 +321,8 @@ impl Session {
 pub struct Reply {
     stream: MessageStream,
     done: bool,
+    // A reply outlives its `Session` if the caller drops that first.
+    _link: Arc<Link>,
 }
 
 impl Reply {

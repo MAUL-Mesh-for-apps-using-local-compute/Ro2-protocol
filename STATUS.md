@@ -29,7 +29,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G3.4 | JS/TS client | AUTO | IN_PROGRESS | 2026-12-23 | Mesh access from Node not built |
 | G3.5 | Python client | AUTO | PASS_WITH_NOTE | 2026-12-24 | Examples run in CI; PyPI publishing is part of G7.4 |
 | G3.6 | MCP and IDE recipes | AUTO | WAITING_HUMAN | 2026-12-24 | Script recipe tested; no editor tried |
-| G4.1 | Headless hub daemon | AUTO | TODO | | |
+| G4.1 | Headless hub daemon | AUTO | IN_PROGRESS | 2026-12-24 | Windows service installer missing |
 | G4.2 | GPU backends | AUTO + DEVICE | TODO | | |
 | G4.3 | Multi-hub scheduling | AUTO | PASSED | 2026-12-24 | |
 | G4.4 | Router v2 — escalation | AUTO | TODO | | |
