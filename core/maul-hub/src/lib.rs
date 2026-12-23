@@ -4,9 +4,11 @@
 pub mod backend;
 pub mod lane;
 pub mod llama;
+pub mod pairing;
 pub mod scheduler;
 
 pub use backend::{Backend, BackendOutcome};
 pub use lane::{Lane, LaneScheduler};
 pub use llama::{LlamaBackend, LlamaConfig};
+pub use pairing::{PairingAttempt, PairingError, PairingHost, CODE_TTL_MS};
 pub use scheduler::{QuotaLimits, Scheduler, SchedulerConfig};

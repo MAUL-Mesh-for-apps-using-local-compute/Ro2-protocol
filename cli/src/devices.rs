@@ -11,7 +11,7 @@ pub fn cmd_devices(store: &Store) -> anyhow::Result<()> {
             println!("  node_id: {}", hub.node_id);
             println!("  addr:    {}", hub.addr);
         }
-        Err(_) => println!("Not paired with any hub yet. Run `maul pair --announce <file>`."),
+        Err(_) => println!("Not paired with any hub yet. Run `maul pair <link>`."),
     }
     Ok(())
 }

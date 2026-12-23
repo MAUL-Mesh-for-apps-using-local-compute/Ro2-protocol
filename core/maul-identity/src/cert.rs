@@ -119,6 +119,28 @@ impl DeviceCert {
     /// `iroh_node_id` against a live connection — use
     /// [`verify_node_id`](Self::verify_node_id) for that.
     pub fn verify(&self, owner_public_key: &[u8; 32]) -> Result<(), IdentityError> {
+        let hw_sig = self.verify_hw_sig()?;
+        let owner_sig: [u8; 64] = BASE64
+            .decode(self.owner_sig.as_bytes())
+            .map_err(|_| IdentityError::MalformedField("owner_sig"))?
+            .try_into()
+            .map_err(|_| IdentityError::MalformedField("owner_sig"))?;
+
+        let mut owner_signing_bytes = self.hw_signing_bytes();
+        owner_signing_bytes.extend_from_slice(&hw_sig);
+        verify_owner_signature(owner_public_key, &owner_signing_bytes, &owner_sig)
+    }
+
+    /// Verifies only the hardware signature — all a hub can check on a cert
+    /// its owner has not signed yet — and returns the signature bytes.
+    ///
+    /// ```
+    /// # use maul_identity::{DeviceCert, OwnerRoot, SoftwareSigner};
+    /// # let cert = DeviceCert::create("d_1", "Phone", maul_proto::Platform::Ios, "n",
+    /// #     "o_1", "2026-01-01T00:00:00Z", &SoftwareSigner::generate(), &OwnerRoot::generate());
+    /// cert.verify_hw_sig().unwrap();
+    /// ```
+    pub fn verify_hw_sig(&self) -> Result<[u8; 64], IdentityError> {
         let hw_public_key: [u8; 33] = BASE64
             .decode(self.hw_public_key.as_bytes())
             .map_err(|_| IdentityError::MalformedField("hw_public_key"))?
@@ -129,18 +151,8 @@ impl DeviceCert {
             .map_err(|_| IdentityError::MalformedField("hw_sig"))?
             .try_into()
             .map_err(|_| IdentityError::MalformedField("hw_sig"))?;
-        let owner_sig: [u8; 64] = BASE64
-            .decode(self.owner_sig.as_bytes())
-            .map_err(|_| IdentityError::MalformedField("owner_sig"))?
-            .try_into()
-            .map_err(|_| IdentityError::MalformedField("owner_sig"))?;
-
-        let hw_signing_bytes = self.hw_signing_bytes();
-        verify_device_signature(&hw_public_key, &hw_signing_bytes, &hw_sig)?;
-
-        let mut owner_signing_bytes = hw_signing_bytes;
-        owner_signing_bytes.extend_from_slice(&hw_sig);
-        verify_owner_signature(owner_public_key, &owner_signing_bytes, &owner_sig)
+        verify_device_signature(&hw_public_key, &self.hw_signing_bytes(), &hw_sig)?;
+        Ok(hw_sig)
     }
 
     /// Replaces `owner_sig` with a fresh signature by `owner`, leaving

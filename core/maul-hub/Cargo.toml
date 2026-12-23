@@ -10,10 +10,14 @@ repository.workspace = true
 llama-integration = []
 
 [dependencies]
+data-encoding = "2.11"
+maul-identity = { version = "0.1.0", path = "../maul-identity" }
 maul-proto = { version = "0.1.0", path = "../maul-proto" }
 maul-quota = { version = "0.1.0", path = "../maul-quota" }
+rand = "0.10"
 reqwest = { version = "0.13.5", features = ["blocking", "json"] }
 serde_json = "1.0.157"
+thiserror = "2.0"
 tracing = "0.1.45"
 uuid = "1.29.3"
 

@@ -6,14 +6,11 @@
 //! own `hub`/`pairing`/`chat` modules speak, since the static vectors
 //! can't carry a live connection's signed material.
 
-use std::path::Path;
-
 use data_encoding::BASE64;
 use maul_proto::{Infer, Message, Privacy, Step, StepKind, V1};
 use uuid::Uuid;
 
-use crate::hub::Announce;
-use crate::store::{KnownHub, Store};
+use crate::store::Store;
 use crate::wire::{bind_endpoint, parse_direct_addr, send_hello};
 
 struct CheckResult {
@@ -22,33 +19,14 @@ struct CheckResult {
     detail: String,
 }
 
-/// Resolves the `(node_id, addr)` to dial: an explicit `--announce` file
-/// (so conformance can be run before pairing, e.g. by the hub's own
-/// operator), or else the hub this device has already paired with.
-fn resolve_target(
-    store: &Store,
-    announce_override: Option<&Path>,
-) -> anyhow::Result<(String, String)> {
-    if let Some(path) = announce_override {
-        let announce: Announce = serde_json::from_slice(&std::fs::read(path)?)?;
-        return Ok((announce.node_id, announce.addr));
-    }
-    let hub: KnownHub = store.load_hub()?;
-    Ok((hub.node_id, hub.addr))
-}
-
-pub async fn cmd_conformance(
-    store: &Store,
-    announce_override: Option<&Path>,
-) -> anyhow::Result<()> {
+pub async fn cmd_conformance(store: &Store) -> anyhow::Result<()> {
     let identity = store.load_identity()?;
     let hub = store.load_hub()?;
-    let (node_id, addr) = resolve_target(store, announce_override)?;
 
     let mut results = Vec::new();
 
     let endpoint = bind_endpoint(&identity).await?;
-    let addr = parse_direct_addr(&node_id, &addr)?;
+    let addr = parse_direct_addr(&hub.node_id, &hub.addr)?;
 
     // Check 1: hello round-trips with the real paired pass.
     {
