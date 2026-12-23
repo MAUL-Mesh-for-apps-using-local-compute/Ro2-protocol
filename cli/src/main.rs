@@ -7,6 +7,7 @@ mod devices;
 mod http;
 mod hub;
 mod identity;
+mod paired;
 mod pairing;
 mod presence;
 mod route;
@@ -78,6 +79,10 @@ enum Command {
 
 #[derive(Subcommand)]
 enum HubAction {
+    /// Lists the devices this hub has paired with.
+    Devices,
+    /// Stops a paired device's pass from working, at once.
+    Revoke { device_id: String },
     /// Starts serving (foreground).
     Start {
         /// Path to a GGUF model for the `llama-server` backend. Without
@@ -161,6 +166,12 @@ fn main() -> anyhow::Result<()> {
             http_port,
             hub::Reach { relay, relay_only },
         )),
+        Command::Hub {
+            action: HubAction::Devices,
+        } => paired::cmd_devices(&store),
+        Command::Hub {
+            action: HubAction::Revoke { device_id },
+        } => paired::cmd_revoke(&store, &device_id),
         Command::Pair { link } => runtime.block_on(pairing::cmd_pair(&store, &link)),
         Command::Devices => devices::cmd_devices(&store),
         Command::Chat { message } => runtime.block_on(chat::cmd_chat(&store, message)),

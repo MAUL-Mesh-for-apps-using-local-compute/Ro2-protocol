@@ -151,6 +151,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Build, test and follow the README from a clean clone
         run: scripts/fresh-clone-test.sh
+      - name: Relative links in the docs resolve
+        run: python3 -I scripts/check-links.py
 
   android-package:
     name: android package
