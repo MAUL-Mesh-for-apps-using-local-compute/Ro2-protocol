@@ -102,7 +102,7 @@ Verification uses the Rust `biscuit-auth` authorizer with facts `time(now)`, `re
 ```
 
 ## 7. Pairing (QR, same network or remote)
-1. Master shows `maul://pair?n=<node id>&c=<128-bit one-time code, base32>&h=<hub name>&o=<owner id>[&a=<ip:port>]*`, valid 5 minutes, single use. Values are percent-encoded; `a` is an optional, repeatable direct-address hint; unknown parameters are ignored.
+1. Master shows `maul://pair?n=<node id>&c=<128-bit one-time code, base32>&h=<hub name>&o=<owner id>[&a=<ip:port>]*[&r=<relay URL>]`, valid 5 minutes, single use. Values are percent-encoded; `a` is an optional, repeatable direct-address hint; `r` is an optional relay the hub is reachable through; unknown parameters are ignored.
 2. Apprentice dials `n`, sends `pair_request{ device_cert (self-signed for a new device, or owner-signed), proof: HMAC-SHA256(code, device_cert) }`, where the HMAC key is the code's text and the message is the exact UTF-8 bytes of the `device_cert` field as sent.
 3. Master shows "Allow <display_name>?" to the user. On approval: if the apprentice has no owner, the master's owner adopts it (owner root signs its cert); master issues an `owner` pass (or `app` pass for an app instance) and returns `pair_ok{ device_cert (owner-signed), pass, owner_root_public_key }`.
 4. The one-time code is destroyed after use or expiry. Failed proofs are rate limited (5 per minute).

@@ -33,6 +33,7 @@ async fn exchanges_1000_frames_in_order() {
         secret_key: SecretKey::generate(),
         relay_mode: RelayMode::Disabled,
         max_idle_timeout: None,
+        relay_only: false,
     })
     .await
     .expect("bind server");
@@ -40,6 +41,7 @@ async fn exchanges_1000_frames_in_order() {
         secret_key: SecretKey::generate(),
         relay_mode: RelayMode::Disabled,
         max_idle_timeout: None,
+        relay_only: false,
     })
     .await
     .expect("bind client");
@@ -81,6 +83,7 @@ async fn detects_disconnect_within_2s() {
         secret_key: SecretKey::generate(),
         relay_mode: RelayMode::Disabled,
         max_idle_timeout: idle_timeout,
+        relay_only: false,
     })
     .await
     .expect("bind server");
@@ -88,6 +91,7 @@ async fn detects_disconnect_within_2s() {
         secret_key: SecretKey::generate(),
         relay_mode: RelayMode::Disabled,
         max_idle_timeout: idle_timeout,
+        relay_only: false,
     })
     .await
     .expect("bind client");

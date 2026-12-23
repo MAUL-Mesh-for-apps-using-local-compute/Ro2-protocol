@@ -94,6 +94,13 @@ enum HubAction {
         /// `<home>/local-endpoint`.
         #[arg(long)]
         http_port: Option<u16>,
+        /// Also be reachable through this relay (an `iroh-relay` you or
+        /// someone you trust runs). Traffic stays end-to-end encrypted.
+        #[arg(long)]
+        relay: Option<String>,
+        /// Turn direct paths off, to test the relayed route.
+        #[arg(long, requires = "relay")]
+        relay_only: bool,
         /// Approve pairing requests without asking.
         #[arg(long)]
         yes: bool,
@@ -142,6 +149,8 @@ fn main() -> anyhow::Result<()> {
                     name,
                     yes,
                     http_port,
+                    relay,
+                    relay_only,
                 },
         } => runtime.block_on(hub::cmd_hub_start(
             &store,
@@ -150,6 +159,7 @@ fn main() -> anyhow::Result<()> {
             llama_server,
             yes,
             http_port,
+            hub::Reach { relay, relay_only },
         )),
         Command::Pair { link } => runtime.block_on(pairing::cmd_pair(&store, &link)),
         Command::Devices => devices::cmd_devices(&store),

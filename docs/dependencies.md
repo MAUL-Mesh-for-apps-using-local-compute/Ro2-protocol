@@ -78,6 +78,7 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `android/sdk` | `net.java.dev.jna:jna` | 5.12.0 | Apache-2.0 (dual-licensed with LGPL; used under Apache-2.0) | UniFFI's Kotlin runtime | G3.2 |
 | `android/sdk` | `kotlinx-coroutines-core` | 1.11.0 | Apache-2.0 | `Flow` API | G3.2 |
 | `android/sdk` (tests only) | `org.testng:testng` | 7.11.0 | Apache-2.0 | Test runner; JUnit (EPL) is not allow-listed | G3.2 |
+| `scripts/recipes-test.sh` (tests only, not shipped) | `openai` (PyPI) | 1.x or 2.x | Apache-2.0 | Checks the local API with a real client | G3.6 |
 | Android build tools, not shipped | Android Gradle Plugin 9.5.3, `cargo-ndk` 4.1.2 | as listed | Apache-2.0; MIT OR Apache-2.0 | Build the AAR and native libraries | G3.2 |
 
 ## Non-Rust tooling dependencies

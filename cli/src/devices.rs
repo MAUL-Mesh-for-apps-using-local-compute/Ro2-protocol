@@ -9,7 +9,10 @@ pub fn cmd_devices(store: &Store) -> anyhow::Result<()> {
         Ok(hub) => {
             println!("Paired hub: {}", hub.name);
             println!("  node_id: {}", hub.node_id);
-            println!("  addr:    {}", hub.addr);
+            println!("  addr:    {}", hub.addrs.join(", "));
+            if let Some(relay) = &hub.relay {
+                println!("  relay:   {relay}");
+            }
         }
         Err(_) => println!("Not paired with any hub yet. Run `maul pair <link>`."),
     }

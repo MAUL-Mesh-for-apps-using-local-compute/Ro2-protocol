@@ -25,6 +25,28 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 ## Waiting now
 <!-- The agent writes current asks here with exact steps -->
 
+- **G3.6 (try one editor, 10 minutes):** run
+  `cargo run -p maul -- init` once, then
+  `cargo run -p maul -- hub start --http-port 8765`, and point an editor or
+  chat app that supports "OpenAI-compatible" at the values in
+  `docs/recipes/README.md`. It should answer `echo: <your message>`. Tell the
+  agent which app, and whether it worked.
+
+- **G2.5 (two-machine test, about 20 minutes):** shows it works between two
+  real computers. You need a second Mac or Linux machine with Rust and this
+  repository, on the same Wi-Fi.
+  1. **Direct.** On machine A run `scripts/two-machine-test.sh hub`. Copy the
+     `maul pair '...'` link it prints.
+  2. On machine B run `scripts/two-machine-test.sh client '<link>'`.
+  3. On A, answer `y` to "Allow ...?". B should end with `RESULT: PASS (direct)`.
+  4. **Relay.** Stop the hub (Ctrl-C). On machine A, in another terminal, run
+     `cargo install iroh-relay --features server` once, then `iroh-relay --dev`
+     (listens on port 3340, unencrypted HTTP, for testing only).
+  5. On A run `scripts/two-machine-test.sh hub http://<A's IP address>:3340`,
+     then repeat steps 2 and 3 with the new link. B should end with
+     `RESULT: PASS (relay)`.
+  6. Paste both `RESULT` lines, or any error, back to the agent.
+
 - **G5.2 (before launch, 2 minutes):** `SECURITY.md` tells people to report
   privately, but that is switched off.
   1. On GitHub open the repository → **Settings** → **Advanced Security**.

@@ -23,6 +23,9 @@ pub struct NetConfig {
     /// How long a connection may go without a response before QUIC considers
     /// it dead. `None` uses iroh's own default.
     pub max_idle_timeout: Option<Duration>,
+    /// Use only the relay: no direct IP paths. For testing the relayed
+    /// route; needs a `relay_mode` other than `Disabled`.
+    pub relay_only: bool,
 }
 
 /// One device's iroh endpoint: accepts and dials Rule of Two connections.
@@ -37,6 +40,9 @@ impl NetEndpoint {
             .secret_key(config.secret_key)
             .alpns(vec![ALPN.to_vec()])
             .relay_mode(config.relay_mode);
+        if config.relay_only {
+            builder = builder.clear_ip_transports();
+        }
         if let Some(timeout) = config.max_idle_timeout {
             let idle_timeout = timeout
                 .try_into()

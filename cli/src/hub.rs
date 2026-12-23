@@ -100,6 +100,12 @@ struct HubCtx {
     prompt: tokio::sync::Mutex<()>,
 }
 
+/// How devices away from this network can reach the hub.
+pub struct Reach {
+    pub relay: Option<String>,
+    pub relay_only: bool,
+}
+
 pub async fn cmd_hub_start(
     store: &Store,
     hub_name: String,
@@ -107,16 +113,27 @@ pub async fn cmd_hub_start(
     llama_server: Option<PathBuf>,
     auto_approve: bool,
     http_port: Option<u16>,
+    reach: Reach,
 ) -> anyhow::Result<()> {
     let identity = store.load_identity()?;
     let owner = OwnerRoot::from_secret_bytes(&identity.owner_secret);
 
-    let endpoint = bind_endpoint(&identity).await?;
+    let endpoint = bind_endpoint(&identity, reach.relay.as_deref(), reach.relay_only).await?;
+    if reach.relay.is_some() {
+        // Wait until the relay knows us, or a link naming it is no use.
+        tokio::time::timeout(Duration::from_secs(20), endpoint.online())
+            .await
+            .map_err(|_| anyhow::anyhow!("could not connect to the relay"))?;
+    }
     let node_id = endpoint.id().to_string();
-    let addrs: Vec<String> = advertised_addrs(&endpoint)
-        .iter()
-        .map(ToString::to_string)
-        .collect();
+    let addrs: Vec<String> = if reach.relay_only {
+        Vec::new()
+    } else {
+        advertised_addrs(&endpoint)
+            .iter()
+            .map(ToString::to_string)
+            .collect()
+    };
 
     let backend: Box<dyn Backend> = match model {
         Some(model_path) => {
@@ -153,6 +170,7 @@ pub async fn cmd_hub_start(
         hub_name: hub_name.clone(),
         owner_id: identity.owner_id.clone(),
         addrs: addrs.clone(),
+        relay: reach.relay.clone(),
     }
     .to_string();
     store.write_private(&store.pairing_link_path(), link.as_bytes())?;
@@ -160,6 +178,9 @@ pub async fn cmd_hub_start(
     println!("Hub \"{hub_name}\" listening.");
     println!("  node_id: {node_id}");
     println!("  addr:    {}", addrs.join(", "));
+    if let Some(relay) = &reach.relay {
+        println!("  relay:   {relay}");
+    }
     let qr = QrCode::new(link.as_bytes())?;
     println!("{}", qr.render::<unicode::Dense1x2>().build());
     println!("Pair within 5 minutes (single use; restart for a new code):");
