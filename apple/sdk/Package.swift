@@ -7,7 +7,8 @@ let package = Package(
     name: "MAULClient",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
-        .library(name: "MAULClient", targets: ["MAULClient"])
+        .library(name: "MAULClient", targets: ["MAULClient"]),
+        .library(name: "MAULTesting", targets: ["MAULTesting"]),
     ],
     targets: [
         .binaryTarget(name: "MaulCoreBinary", path: "Frameworks/MaulCore.xcframework"),
@@ -23,6 +24,7 @@ let package = Package(
             ]
         ),
         .target(name: "MAULClient", dependencies: ["MAULCore"]),
-        .testTarget(name: "MAULClientTests", dependencies: ["MAULClient"]),
+        .target(name: "MAULTesting", dependencies: ["MAULClient"]),
+        .testTarget(name: "MAULClientTests", dependencies: ["MAULClient", "MAULTesting"]),
     ]
 )

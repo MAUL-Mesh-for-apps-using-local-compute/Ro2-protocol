@@ -59,6 +59,13 @@ public struct Delta: Sendable, Equatable {
     public var reasoning: String?
     /// OpenAI `tool_calls` fragments, as a JSON array.
     public var toolCallsJSON: String?
+
+    /// Creates a delta, for your own ``ReplySource``.
+    public init(content: String? = nil, reasoning: String? = nil, toolCallsJSON: String? = nil) {
+        self.content = content
+        self.reasoning = reasoning
+        self.toolCallsJSON = toolCallsJSON
+    }
 }
 
 /// A device that can pair with a Rule of Two hub and ask it for replies.
