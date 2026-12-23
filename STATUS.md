@@ -33,12 +33,12 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G4.2 | GPU backends | AUTO + DEVICE | TODO | | |
 | G4.3 | Multi-hub scheduling | AUTO | PASSED | 2026-12-24 | |
 | G4.4 | Router v2 — escalation | AUTO | TODO | | |
-| G5.1 | Protocol docs and site | AUTO | TODO | | |
+| G5.1 | Protocol docs and site | AUTO | IN_PROGRESS | 2026-12-24 | Markdown docs; waiting for CI |
 | G5.2 | Repo polish | AUTO | WAITING_HUMAN | 2026-12-24 | Private vulnerability reporting is off (HUMAN_TASKS.md) |
 | G5.3 | Public repository launch | HUMAN | TODO | | |
 | G6.1 | Benchmark harness | AUTO | TODO | | |
 | G6.2 | Benchmark on real hardware | DEVICE | TODO | | |
-| G7.1 | Security review | AUTO + HUMAN | TODO | | |
+| G7.1 | Security review | AUTO + HUMAN | IN_PROGRESS | 2026-12-24 | Fuzz campaign and maintainer decision on §11 left |
 | G7.2 | Reliability | AUTO | TODO | | |
 | G7.3 | Performance | AUTO + DEVICE | TODO | | |
 | G7.4 | Package releases 1.0 | HUMAN + AUTO | TODO | | |

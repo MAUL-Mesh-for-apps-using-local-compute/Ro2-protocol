@@ -25,6 +25,11 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 ## Waiting now
 <!-- The agent writes current asks here with exact steps -->
 
+- **G7.1 (a decision):** `ARCHITECTURE.md` §11 lists protections that are not
+  built: per-app passes, guest invitations, hardware-backed keys in the CLI,
+  and prompt-injection helpers (see `docs/guide/security.md`). Tell the agent
+  whether to build them or to mark them "not yet" in §11.
+
 - **G3.6 (try one editor, 10 minutes):** run
   `cargo run -p maul -- init` once, then
   `cargo run -p maul -- hub start --http-port 8765`, and point an editor or

@@ -1,0 +1,29 @@
+name: Fuzz campaign (G7.1)
+
+# 24 hours of fuzzing in total: five jobs of 4 h 48 min. Run by hand.
+on:
+  workflow_dispatch:
+
+jobs:
+  fuzz:
+    name: frame_decode shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+      - name: Fuzz frame_decode
+        working-directory: core/maul-proto
+        run: cargo fuzz run frame_decode -- -max_total_time=17280 -seed=${{ matrix.shard }}
+      - name: Upload crash artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame_decode-crashes-${{ matrix.shard }}
+          path: core/maul-proto/fuzz/artifacts/
