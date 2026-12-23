@@ -35,7 +35,7 @@ use uuid::Uuid;
 use crate::identity::{decode_device_cert, encode_device_cert};
 use crate::rfc3339::{format_unix_secs, now_rfc3339, unix_now_secs};
 use crate::store::{Identity, Store};
-use crate::wire::{bind_endpoint, direct_socket_addr};
+use crate::wire::{advertised_addrs, bind_endpoint};
 
 /// The one model this reference hub serves. Naming a catalog of real
 /// models is G2.4's job; this gate only needs one to exercise the
@@ -112,7 +112,10 @@ pub async fn cmd_hub_start(
 
     let endpoint = bind_endpoint(&identity).await?;
     let node_id = endpoint.id().to_string();
-    let bound_addr = direct_socket_addr(&endpoint).to_string();
+    let addrs: Vec<String> = advertised_addrs(&endpoint)
+        .iter()
+        .map(ToString::to_string)
+        .collect();
 
     let backend: Box<dyn Backend> = match model {
         Some(model_path) => {
@@ -148,14 +151,14 @@ pub async fn cmd_hub_start(
         code: pairing.new_code(unix_now_secs() * 1000),
         hub_name: hub_name.clone(),
         owner_id: identity.owner_id.clone(),
-        addrs: vec![bound_addr.clone()],
+        addrs: addrs.clone(),
     }
     .to_string();
     store.write_private(&store.pairing_link_path(), link.as_bytes())?;
 
     println!("Hub \"{hub_name}\" listening.");
     println!("  node_id: {node_id}");
-    println!("  addr:    {bound_addr}");
+    println!("  addr:    {}", addrs.join(", "));
     let qr = QrCode::new(link.as_bytes())?;
     println!("{}", qr.render::<unicode::Dense1x2>().build());
     println!("Pair within 5 minutes (single use; restart for a new code):");

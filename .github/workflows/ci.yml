@@ -65,7 +65,7 @@ jobs:
 
   llama-backend-integration:
     name: llama backend integration (G2.1)
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     env:
       MODEL_URL: https://huggingface.co/Segilmez06/SmolLM2-135M-Instruct-Q4_K_M-GGUF/resolve/0fbb5f440a58f880aeb698a615bc341dd7015168/smollm2-135m-instruct-q4_k_m.gguf
       MODEL_SHA256: 8030f04528538d47bda434f6f0bdf3952c40a58123e4d5e755332f23731a8684
@@ -74,7 +74,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install llama.cpp (MIT-licensed, not a Cargo dependency)
-        run: brew install llama.cpp
+        # Linux, because hosted macOS runners often can't be acquired.
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install llama.cpp
+          echo "RO2_LLAMA_SERVER=$(brew --prefix)/bin/llama-server" >> "$GITHUB_ENV"
       - name: Cache tiny GGUF test model (Apache-2.0, not committed to this repo)
         id: model-cache
         uses: actions/cache@v4
@@ -95,7 +99,6 @@ jobs:
         # healthy" failure). One at a time removes that contention.
         run: cargo test -p maul-hub --features llama-integration --test llama_backend -- --test-threads=1
         env:
-          RO2_LLAMA_SERVER: /opt/homebrew/bin/llama-server
           RO2_LLAMA_MODEL: ${{ runner.temp }}/model.gguf
 
   swift-placeholder:
