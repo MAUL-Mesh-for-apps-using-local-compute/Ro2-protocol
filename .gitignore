@@ -36,3 +36,4 @@ python/maul/*.so
 python/maul/*.dylib
 python/build/
 python/*.egg-info/
+.demo-client/

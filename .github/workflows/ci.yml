@@ -127,3 +127,25 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build, install and run the example against a real hub
         run: scripts/python-test.sh
+
+  js-package:
+    name: js package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests and example against a real hub
+        run: scripts/js-test.sh
+
+  fresh-clone:
+    name: fresh clone and quick start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build, test and follow the README from a clean clone
+        run: scripts/fresh-clone-test.sh
