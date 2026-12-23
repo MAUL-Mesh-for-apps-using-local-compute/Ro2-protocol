@@ -163,3 +163,5 @@ jobs:
         run: scripts/build-android.sh
       - name: Unit tests against a real hub, and the sample app
         run: scripts/android-test.sh
+      - name: Follow the quick start in a new project
+        run: scripts/android-quickstart-test.sh

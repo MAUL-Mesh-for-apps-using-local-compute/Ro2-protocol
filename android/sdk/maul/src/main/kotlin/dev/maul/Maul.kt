@@ -30,7 +30,13 @@ class MaulModel internal constructor(
     private val sources: List<ReplySource>,
     private val policy: Policy,
 ) {
-    /** Streams a reply, falling back as the [Policy] allows. */
+    /**
+     * Streams a reply, falling back as the [Policy] allows.
+     *
+     * ```
+     * model.generate(messages).collect { print(it.content.orEmpty()) }
+     * ```
+     */
     fun generate(messages: List<Message>, options: GenerateOptions = GenerateOptions()): Flow<Delta> =
         fallback(sources, policy.firstDeltaTimeoutMillis, messages, options)
 }
@@ -48,16 +54,34 @@ class Maul internal constructor(
     private val client: Client,
     private val store: StateStore,
 ) {
-    /** The paired hub's name, if any. */
+    /**
+     * The paired hub's name, if any.
+     *
+     * ```
+     * status.text = maul.hubName ?: "Not paired"
+     * ```
+     */
     val hubName: String? get() = client.hubName()
 
-    /** Pairs with the hub that showed [link], waiting for its approval. */
+    /**
+     * Pairs with the hub that showed [link], waiting for its approval.
+     *
+     * ```
+     * try { maul.pair(link) } catch (e: MaulException.Refused) { show(e.reason) }
+     * ```
+     */
     suspend fun pair(link: String) {
         client.pair(link)
         store.save(client.exportState())
     }
 
-    /** A model that asks the paired hub first. */
+    /**
+     * A model that asks the paired hub first.
+     *
+     * ```
+     * val model = maul.auto(Policy(firstDeltaTimeoutMillis = 10_000))
+     * ```
+     */
     fun auto(policy: Policy = Policy()): MaulModel =
         MaulModel(listOf(ReplySource(::ask)) + policy.fallbacks, policy)
 

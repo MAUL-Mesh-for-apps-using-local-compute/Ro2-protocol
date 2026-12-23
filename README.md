@@ -7,9 +7,8 @@ An open wire protocol for sharing AI inference across the devices a person
 already owns. A **hub** serves models; phones, tablets, laptops and scripts
 send it work over an end-to-end encrypted connection, addressed by public key.
 
-> **Early development. Not ready for general use.** Connections work only on
-> one machine or one local network (no relay support yet), and it has not yet
-> been tested between two physical machines.
+> **Early development. Not ready for general use.** It has not yet been tested
+> between two physical machines or on a phone.
 
 ```mermaid
 flowchart LR
@@ -54,6 +53,8 @@ For real answers, install `llama-server` (llama.cpp) and add
 | Rust | [`core/maul-client`](core/maul-client) | used by the CLI |
 | Swift | [`apple/sdk`](apple/sdk) | first version, build from source |
 | Python | [`python`](python) | first version, build from source |
+| Kotlin (Android) | [`android`](android) | first version, build from source |
+| JavaScript | [`js`](js) | local hub only |
 
 None is published to a package registry yet.
 
