@@ -89,12 +89,9 @@ impl Store {
         self.dir.join("hub.json")
     }
 
-    /// Where `hub start` publishes its node ID, address and one-time
-    /// pairing code for a local `maul pair --announce` to read — this
-    /// reference CLI's stand-in for scanning a QR code, per `PROTOCOL.md`
-    /// §7 (the real QR/URL encoding is G2.3's job).
-    pub fn announce_path(&self) -> PathBuf {
-        self.dir.join("hub-announce.json")
+    /// Where `hub start` also writes its pairing link, for scripts.
+    pub fn pairing_link_path(&self) -> PathBuf {
+        self.dir.join("pairing-link")
     }
 
     fn read<T: for<'de> Deserialize<'de>>(&self, path: PathBuf) -> Result<T, StoreError> {
@@ -109,8 +106,22 @@ impl Store {
     }
 
     fn write<T: Serialize>(&self, path: PathBuf, value: &T) -> Result<(), StoreError> {
+        self.write_private(&path, &serde_json::to_vec_pretty(value)?)
+    }
+
+    /// Writes a file only this user can read: these files hold keys,
+    /// passes and pairing codes.
+    pub fn write_private(&self, path: &std::path::Path, bytes: &[u8]) -> Result<(), StoreError> {
+        use std::io::Write;
         std::fs::create_dir_all(&self.dir)?;
-        std::fs::write(path, serde_json::to_vec_pretty(value)?)?;
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        let mut file = options.open(path)?;
+        #[cfg(unix)]
+        file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(0o600))?;
+        file.write_all(bytes)?;
         Ok(())
     }
 

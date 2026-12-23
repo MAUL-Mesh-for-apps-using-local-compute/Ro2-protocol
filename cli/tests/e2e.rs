@@ -5,7 +5,9 @@ use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 use maul_net::{NetConfig, NetConnection, NetEndpoint};
-use maul_proto::{ErrorCode, Infer, Message, PresenceSub, Privacy, Step, StepKind, V1};
+use maul_proto::{
+    ErrorCode, Infer, Message, PairingLink, PresenceSub, Privacy, Step, StepKind, V1,
+};
 
 const MAUL: &str = env!("CARGO_BIN_EXE_maul");
 
@@ -69,34 +71,63 @@ async fn first_reply(connection: &NetConnection, message: Message) -> Message {
         .unwrap()
 }
 
-#[test]
-fn requests_without_a_hello_are_refused_even_after_a_device_has_paired() {
-    let hub_home = temp_home("auth-hub");
-    let device_home = temp_home("auth-device");
-    assert!(maul(&hub_home, &["init"]).status.success());
-    assert!(maul(&device_home, &["init"]).status.success());
-    let _hub = Hub(Command::new(MAUL)
+/// A running hub and the pairing link it printed.
+fn start_hub(home: &Path, args: &[&str]) -> (Hub, PairingLink) {
+    assert!(maul(home, &["init"]).status.success());
+    let hub = Hub(Command::new(MAUL)
         .arg("--home")
-        .arg(&hub_home)
+        .arg(home)
         .args(["hub", "start"])
+        .args(args)
+        .stdin(Stdio::null())
         .stdout(Stdio::null())
         .spawn()
         .unwrap());
-    let announce_path = hub_home.join("hub-announce.json");
-    let announce: serde_json::Value = serde_json::from_slice(&wait_for(&announce_path)).unwrap();
-    let paired = maul(
-        &device_home,
-        &["pair", "--announce", announce_path.to_str().unwrap()],
+    let link = String::from_utf8(wait_for(&home.join("pairing-link"))).unwrap();
+    (hub, link.parse().unwrap())
+}
+
+#[test]
+fn pairing_works_once_and_the_code_cannot_be_reused() {
+    let (hub_home, first, second) = (
+        temp_home("pair-hub"),
+        temp_home("pair-first"),
+        temp_home("pair-second"),
     );
+    let (_hub, link) = start_hub(&hub_home, &["--yes"]);
+    assert!(maul(&first, &["init"]).status.success());
+    assert!(maul(&second, &["init"]).status.success());
+
+    let paired = maul(&first, &["pair", &link.to_string()]);
+    assert!(paired.status.success(), "{paired:?}");
+    let reused = maul(&second, &["pair", &link.to_string()]);
+    assert!(!reused.status.success(), "{reused:?}");
+
+    let chat = maul(&first, &["chat", "hello"]);
+    assert_eq!(String::from_utf8_lossy(&chat.stdout), "echo: hello\n");
+}
+
+#[test]
+fn a_hub_nobody_is_watching_refuses_to_pair() {
+    let (hub_home, device) = (temp_home("deny-hub"), temp_home("deny-device"));
+    let (_hub, link) = start_hub(&hub_home, &[]);
+    assert!(maul(&device, &["init"]).status.success());
+    let denied = maul(&device, &["pair", &link.to_string()]);
+    assert!(!denied.status.success(), "{denied:?}");
+    assert!(String::from_utf8_lossy(&denied.stderr).contains("not approved"));
+}
+
+#[test]
+fn requests_without_a_hello_are_refused_even_after_a_device_has_paired() {
+    let (hub_home, device) = (temp_home("auth-hub"), temp_home("auth-device"));
+    let (_hub, link) = start_hub(&hub_home, &["--yes"]);
+    assert!(maul(&device, &["init"]).status.success());
+    let paired = maul(&device, &["pair", &link.to_string()]);
     assert!(paired.status.success(), "{paired:?}");
 
     let runtime = tokio::runtime::Runtime::new().unwrap();
     runtime.block_on(async {
-        let (_endpoint, connection) = stranger(
-            announce["node_id"].as_str().unwrap(),
-            announce["addr"].as_str().unwrap(),
-        )
-        .await;
+        let (_endpoint, connection) = stranger(&link.node_id, &link.addrs[0]).await;
         let infer = Message::Infer(Infer {
             v: V1,
             request_id: uuid::Uuid::now_v7(),

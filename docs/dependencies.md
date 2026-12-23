@@ -61,13 +61,16 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `cli` | `anyhow` | 1.0.100 | MIT OR Apache-2.0 | Ergonomic error handling at the CLI boundary (not inside library crates, which keep `thiserror`) | G2.2 |
 | `cli` | `data-encoding` | 2.11.1 | MIT | Base32 pairing codes, Base64 cert/pass/key wire fields | G2.2 |
 | `cli` | `ed25519-dalek` | 3.0.0 | BSD-3-Clause | Already required transitively via `maul-identity`; not called directly, but pinned so the CLI's own Cargo.lock entry matches | G2.2 |
-| `cli` | `hmac`, `sha2` | 0.12.1 / 0.10.9 | MIT OR Apache-2.0 | HMAC-SHA256 pairing proof, per `PROTOCOL.md` §7 | G2.2 |
 | `cli` | `iroh` | 1.7.0 | MIT OR Apache-2.0 | Node key generation/parsing for identities and dialing, already in the workspace via `maul-net` (G1.4) | G2.2 |
-| `cli` | `rand` | 0.10.5 | MIT OR Apache-2.0 | Random bytes for the one-time pairing code | G2.2 |
-| `cli` | `serde` (+`derive`), `serde_json` | 1.0.230 / 1.0.157 | MIT OR Apache-2.0 | On-disk identity/hub state, announce file, device-cert wire encoding | G2.2 |
+| `cli` | `rand` | 0.10.5 | MIT OR Apache-2.0 | Random bytes (identity keys) | G2.2 |
+| `cli` | `serde` (+`derive`), `serde_json` | 1.0.230 / 1.0.157 | MIT OR Apache-2.0 | On-disk identity/hub state, device-cert wire encoding | G2.2 |
 | `cli` | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | Typed `StoreError`/`CliIdentityError` | G2.2 |
 | `cli` | `tokio` (`rt-multi-thread`, `macros`, `time`, `sync`) | 1.54.2 | MIT | Async runtime for the hub's connection-serving loop and client dialing | G2.2 |
 | `cli` | `uuid` (+`v7`) | 1.29.3 | MIT OR Apache-2.0 | `owner_id`/`device_id`/`pass_id` generation, `request_id` for `infer` | G2.2 |
+| `cli` | `qrcode` (`std`, no image features) | 0.15.0 | MIT OR Apache-2.0 | Prints the pairing link as a terminal QR code | G2.3 |
+| `maul-identity` | `hmac`, `sha2` | 0.13 / 0.11 | MIT OR Apache-2.0 | HMAC-SHA256 pairing proof, per `PROTOCOL.md` §7; both already in the graph | G2.3 |
+| `maul-proto` | `thiserror` (also used by `link`) | 2.0.21 | MIT OR Apache-2.0 | Typed `LinkError` | G2.3 |
+| `maul-hub` | `maul-identity` (path), `data-encoding`, `rand`, `thiserror` | 0.1.0 / 2.11 / 0.10 / 2.0 | MIT, MIT OR Apache-2.0 | `PairingHost`: code generation, proof and certificate checks | G2.3 |
 
 ## Non-Rust tooling dependencies
 

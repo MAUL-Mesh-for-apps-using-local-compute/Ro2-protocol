@@ -46,10 +46,10 @@ enum Command {
         #[command(subcommand)]
         action: HubAction,
     },
-    /// Pairs this device with a hub announced via `--announce`.
+    /// Pairs this device with the hub that showed `link`.
     Pair {
-        #[arg(long)]
-        announce: PathBuf,
+        /// The `maul://pair?...` link (quote it).
+        link: String,
     },
     /// Shows the hub this device has paired with.
     Devices,
@@ -72,12 +72,8 @@ enum Command {
         #[arg(long, default_value_t = 500)]
         tokens: u32,
     },
-    /// Runs a handful of live conformance checks against a hub. Without
-    /// `--announce`, targets the already-paired hub.
-    Conformance {
-        #[arg(long)]
-        announce: Option<PathBuf>,
-    },
+    /// Runs a handful of live conformance checks against the paired hub.
+    Conformance,
 }
 
 #[derive(Subcommand)]
@@ -93,6 +89,9 @@ enum HubAction {
         llama_server: Option<PathBuf>,
         #[arg(long, default_value = "My Hub")]
         name: String,
+        /// Approve pairing requests without asking.
+        #[arg(long)]
+        yes: bool,
     },
 }
 
@@ -136,9 +135,10 @@ fn main() -> anyhow::Result<()> {
                     model,
                     llama_server,
                     name,
+                    yes,
                 },
-        } => runtime.block_on(hub::cmd_hub_start(&store, name, model, llama_server)),
-        Command::Pair { announce } => runtime.block_on(pairing::cmd_pair(&store, &announce)),
+        } => runtime.block_on(hub::cmd_hub_start(&store, name, model, llama_server, yes)),
+        Command::Pair { link } => runtime.block_on(pairing::cmd_pair(&store, &link)),
         Command::Devices => devices::cmd_devices(&store),
         Command::Chat { message } => runtime.block_on(chat::cmd_chat(&store, message)),
         Command::Presence { seconds } => runtime.block_on(presence::cmd_presence(&store, seconds)),
@@ -147,8 +147,6 @@ fn main() -> anyhow::Result<()> {
             kind,
             tokens,
         } => route::cmd_route_explain(&kind, tokens),
-        Command::Conformance { announce } => {
-            runtime.block_on(conformance::cmd_conformance(&store, announce.as_deref()))
-        }
+        Command::Conformance => runtime.block_on(conformance::cmd_conformance(&store)),
     }
 }

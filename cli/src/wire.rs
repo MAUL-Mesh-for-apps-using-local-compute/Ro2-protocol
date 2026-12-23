@@ -35,7 +35,7 @@ pub fn direct_socket_addr(endpoint: &NetEndpoint) -> SocketAddr {
     SocketAddr::new(Ipv4Addr::LOCALHOST.into(), port)
 }
 
-/// Parses a `node_id`/`"ip:port"` pair (as published in an announce file
+/// Parses a `node_id`/`"ip:port"` pair (as carried in a pairing link
 /// or a `KnownHub`) into a dialable address.
 pub fn parse_direct_addr(node_id: &str, addr: &str) -> anyhow::Result<EndpointAddr> {
     let id: EndpointId = node_id
