@@ -3,22 +3,16 @@
 
 use maul_proto::{Message, PresenceSub, V1};
 
+use maul_client::remote::Session;
+
 use crate::store::Store;
-use crate::wire::{bind_endpoint, parse_direct_addr, send_hello};
 
 pub async fn cmd_presence(store: &Store, seconds: u64) -> anyhow::Result<()> {
     let identity = store.load_identity()?;
     let hub = store.load_hub()?;
 
-    let endpoint = bind_endpoint(&identity).await?;
-    let addr = parse_direct_addr(&hub.node_id, &hub.addr)?;
-    let connection = endpoint.connect(addr).await?;
-
-    let mut hello_stream = connection.open_stream().await?;
-    send_hello(&mut hello_stream, &identity, hub.pass_b64.clone()).await?;
-    hello_stream.finish()?;
-
-    let mut stream = connection.open_stream().await?;
+    let session = Session::connect(&identity, &hub).await?;
+    let mut stream = session.open_stream().await?;
     stream
         .send(&Message::PresenceSub(PresenceSub {
             v: V1,

@@ -32,10 +32,10 @@ use maul_proto::{
 use qrcode::{render::unicode, QrCode};
 use uuid::Uuid;
 
-use crate::identity::{decode_device_cert, encode_device_cert};
-use crate::rfc3339::{format_unix_secs, now_rfc3339, unix_now_secs};
 use crate::store::{Identity, Store};
-use crate::wire::{advertised_addrs, bind_endpoint};
+use crate::wire::advertised_addrs;
+use maul_client::remote::{bind_endpoint, decode_device_cert, encode_device_cert};
+use maul_client::rfc3339::{format_unix_secs, now_rfc3339, unix_now_secs};
 
 /// The one model this reference hub serves. Naming a catalog of real
 /// models is G2.4's job; this gate only needs one to exercise the

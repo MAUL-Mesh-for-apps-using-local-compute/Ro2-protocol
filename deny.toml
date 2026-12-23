@@ -42,6 +42,10 @@ allow = [
   "CDLA-Permissive-2.0", # see docs/decisions/0007-allow-cdla-permissive-license.md
 ]
 confidence-threshold = 0.8
+exceptions = [
+  # Build-time only (UniFFI's binding generator). ADR 0011.
+  { crate = "target-lexicon", allow = ["Apache-2.0 WITH LLVM-exception"] },
+]
 
 [bans]
 multiple-versions = "warn"

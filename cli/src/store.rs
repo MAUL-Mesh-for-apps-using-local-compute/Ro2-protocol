@@ -5,8 +5,6 @@
 
 use std::path::PathBuf;
 
-use maul_identity::DeviceCert;
-use maul_proto::Platform;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -30,41 +28,7 @@ fn default_home() -> PathBuf {
     PathBuf::from(home).join(".maul")
 }
 
-/// This device's identity: its owner root, hardware key, iroh node key,
-/// and device certificate. `maul init` creates one; every other command
-/// loads it.
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Identity {
-    pub owner_id: String,
-    pub owner_secret: [u8; 32],
-    pub device_id: String,
-    pub display_name: String,
-    pub platform: Platform,
-    /// This device's iroh node secret key — kept stable across restarts
-    /// so its node ID (and anyone who has paired with it) doesn't change.
-    pub node_secret: [u8; 32],
-    pub hw_secret: [u8; 32],
-    pub device_cert: DeviceCert,
-}
-
-/// A hub this device has successfully paired with, per `PROTOCOL.md` §7
-/// step 3's `pair_ok`. One per `Store` for this reference CLI — pairing
-/// with multiple hubs is a real use case this plain reference
-/// implementation doesn't need to cover (`docs/decisions/0005...`).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct KnownHub {
-    pub name: String,
-    pub node_id: String,
-    /// `ip:port`, for direct (non-relay) dialing — this CLI's pairing and
-    /// chat flows are for one machine or one LAN, matching G2.2's own
-    /// "on one machine" acceptance text; `maul-net`'s relay support
-    /// (G1.4) is for the transport layer generally, not wired into this
-    /// CLI's own dialing convenience yet.
-    pub addr: String,
-    pub owner_root_public_key_b64: String,
-    pub device_cert_b64: String,
-    pub pass_b64: String,
-}
+pub use maul_client::remote::{Identity, KnownHub};
 
 pub struct Store {
     dir: PathBuf,

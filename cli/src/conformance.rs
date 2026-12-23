@@ -7,11 +7,12 @@
 //! can't carry a live connection's signed material.
 
 use data_encoding::BASE64;
-use maul_proto::{Infer, Message, Privacy, Step, StepKind, V1};
+use maul_proto::{Infer, Privacy, Step, StepKind, V1};
 use uuid::Uuid;
 
+use maul_client::remote::{KnownHub, Session};
+
 use crate::store::Store;
-use crate::wire::{bind_endpoint, parse_direct_addr, send_hello};
 
 struct CheckResult {
     name: &'static str,
@@ -25,33 +26,25 @@ pub async fn cmd_conformance(store: &Store) -> anyhow::Result<()> {
 
     let mut results = Vec::new();
 
-    let endpoint = bind_endpoint(&identity).await?;
-    let addr = parse_direct_addr(&hub.node_id, &hub.addr)?;
-
     // Check 1: hello round-trips with the real paired pass.
-    {
-        let connection = endpoint.connect(addr.clone()).await;
-        let outcome = match connection {
-            Ok(connection) => match connection.open_stream().await {
-                Ok(mut stream) => send_hello(&mut stream, &identity, hub.pass_b64.clone())
-                    .await
-                    .map(|_| ()),
-                Err(error) => Err(error.into()),
-            },
-            Err(error) => Err(error.into()),
-        };
-        results.push(result("hello round-trip succeeds", outcome));
-    }
+    let session = Session::connect(&identity, &hub).await;
+    results.push(result(
+        "hello round-trip succeeds",
+        session
+            .as_ref()
+            .map(|_| ())
+            .map_err(|e| anyhow::anyhow!("{e}")),
+    ));
 
     // Check 2: an intentionally-invalid pass is rejected, not accepted.
     {
-        let connection = endpoint.connect(addr.clone()).await?;
-        let mut stream = connection.open_stream().await?;
-        let bogus_pass = BASE64.encode(b"not a real biscuit token");
-        let outcome = send_hello(&mut stream, &identity, bogus_pass).await;
+        let bogus = KnownHub {
+            pass_b64: BASE64.encode(b"not a real biscuit token"),
+            ..hub.clone()
+        };
         results.push(result(
             "hello with an invalid pass is rejected",
-            match outcome {
+            match Session::connect(&identity, &bogus).await {
                 Ok(_) => Err(anyhow::anyhow!("hub accepted a bogus pass")),
                 Err(_) => Ok(()),
             },
@@ -60,15 +53,10 @@ pub async fn cmd_conformance(store: &Store) -> anyhow::Result<()> {
 
     // Check 3: infer round-trips chunk(s) then done.
     {
-        let connection = endpoint.connect(addr.clone()).await?;
-        let mut hello_stream = connection.open_stream().await?;
         let outcome = async {
-            send_hello(&mut hello_stream, &identity, hub.pass_b64.clone()).await?;
-            hello_stream.finish()?;
-            let mut stream = connection.open_stream().await?;
             let request_id = Uuid::now_v7();
-            stream
-                .send(&Message::Infer(Infer {
+            let mut reply = session?
+                .infer(Infer {
                     v: V1,
                     request_id,
                     step: Step {
@@ -86,18 +74,10 @@ pub async fn cmd_conformance(store: &Store) -> anyhow::Result<()> {
                         "messages": [{"role": "user", "content": "conformance check"}],
                     }),
                     deadline_ms: None,
-                }))
+                })
                 .await?;
-            loop {
-                match stream.recv().await? {
-                    Message::Chunk(_) => continue,
-                    Message::Done(_) => return Ok(()),
-                    Message::Error(err) => {
-                        anyhow::bail!("infer failed: {:?} ({})", err.code, err.message)
-                    }
-                    other => anyhow::bail!("unexpected frame: {other:?}"),
-                }
-            }
+            while reply.next().await?.is_some() {}
+            anyhow::Ok(())
         }
         .await;
         results.push(result("infer round-trips chunk(s) then done", outcome));
