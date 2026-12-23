@@ -6,4 +6,24 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[lib]
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen-swift"
+path = "src/bin/uniffi-bindgen-swift.rs"
+required-features = ["bindgen"]
+
+[features]
+# Builds the binding generator; never part of the shipped library.
+bindgen = ["uniffi/cli"]
+
 [dependencies]
+maul-client = { version = "0.1.0", path = "../maul-client" }
+maul-proto = { version = "0.1.0", path = "../maul-proto" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["sync"] }
+uniffi = { version = "0.33.0", features = ["tokio"] }
+uuid = { version = "1.29.3", features = ["v7"] }
