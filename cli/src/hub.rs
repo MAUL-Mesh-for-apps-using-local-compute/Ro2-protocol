@@ -32,6 +32,7 @@ use maul_proto::{
 use qrcode::{render::unicode, QrCode};
 use uuid::Uuid;
 
+use crate::paired;
 use crate::store::{Identity, Store};
 use crate::wire::advertised_addrs;
 use maul_client::remote::{bind_endpoint, decode_device_cert, encode_device_cert};
@@ -91,6 +92,8 @@ type SessionSlot = Mutex<Option<Session>>;
 
 struct HubCtx {
     identity: Identity,
+    /// For the record of paired devices.
+    store: Store,
     owner: OwnerRoot,
     hub_name: String,
     scheduler: Arc<Scheduler<Box<dyn Backend>>>,
@@ -209,6 +212,7 @@ pub async fn cmd_hub_start(
 
     let ctx = Arc::new(HubCtx {
         identity,
+        store: Store::open(Some(store.dir().to_path_buf())),
         owner,
         hub_name,
         scheduler,
@@ -308,13 +312,12 @@ fn authorize(session: &Session, ctx: &HubCtx) -> bool {
         connecting_id: &session.device_id,
         connecting_app_id: None,
     };
-    maul_pass::authorize(
-        &session.pass,
-        &ctx.owner.public_key(),
-        &request,
-        Vec::<String>::new(),
-    )
-    .is_ok()
+    // If the record cannot be read, nobody gets in.
+    let Ok(devices) = paired::load(&ctx.store) else {
+        return false;
+    };
+    let revoked = devices.iter().filter(|d| d.revoked).map(|d| &d.pass_id);
+    maul_pass::authorize(&session.pass, &ctx.owner.public_key(), &request, revoked).is_ok()
 }
 
 async fn handle_hello(
@@ -480,6 +483,18 @@ async fn handle_pair_request(
 
     let now = unix_now_secs();
     let pass_id = format!("p_{}", Uuid::now_v7().as_simple());
+    // Recorded before the pass is sent, so every pass in use can be revoked.
+    {
+        let _one_at_a_time = ctx.prompt.lock().await;
+        let mut devices = paired::load(&ctx.store)?;
+        devices.push(paired::Paired {
+            device_id: device_id.clone(),
+            name: display_name.clone(),
+            pass_id: pass_id.clone(),
+            revoked: false,
+        });
+        paired::save(&ctx.store, &devices)?;
+    }
     let facts = PassFacts {
         pass_id,
         kind: PassKind::Owner,
@@ -641,7 +656,7 @@ async fn handle_presence(
     ctx: &Arc<HubCtx>,
 ) -> anyhow::Result<()> {
     let session = slot.lock().unwrap().clone();
-    if !session.is_some_and(|session| authorize(&session, ctx)) {
+    let Some(session) = session.filter(|session| authorize(session, ctx)) else {
         return send_error(
             stream,
             ErrorCode::Unauthorized,
@@ -649,7 +664,7 @@ async fn handle_presence(
             "send hello with a valid pass first",
         )
         .await;
-    }
+    };
     let interval = Duration::from_millis(u64::from(sub.interval_ms.unwrap_or(5_000).max(1_000)));
     loop {
         let presence = Message::Presence(Presence {
@@ -662,7 +677,7 @@ async fn handle_presence(
             p50_latency_ms: None,
             network: Some(maul_proto::NetworkPath::Lan),
         });
-        if stream.send(&presence).await.is_err() {
+        if !authorize(&session, ctx) || stream.send(&presence).await.is_err() {
             return Ok(());
         }
         tokio::time::sleep(interval).await;

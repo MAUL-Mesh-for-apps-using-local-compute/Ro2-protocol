@@ -158,3 +158,24 @@ fn requests_without_a_hello_are_refused_even_after_a_device_has_paired() {
         }
     });
 }
+
+#[test]
+fn a_revoked_device_is_refused() {
+    let (hub_home, device) = (temp_home("revoke-hub"), temp_home("revoke-device"));
+    let (_hub, link) = start_hub(&hub_home, &["--yes"]);
+    assert!(maul(&device, &["init"]).status.success());
+    assert!(maul(&device, &["pair", &link.to_string()]).status.success());
+    assert!(maul(&device, &["chat", "before"]).status.success());
+
+    let listed = maul(&hub_home, &["hub", "devices"]);
+    let listed = String::from_utf8_lossy(&listed.stdout).to_string();
+    let device_id = listed.split_whitespace().next().expect("a paired device");
+    let revoked = maul(&hub_home, &["hub", "revoke", device_id]);
+    assert!(revoked.status.success(), "{revoked:?}");
+
+    let after = maul(&device, &["chat", "after"]);
+    assert!(!after.status.success(), "{after:?}");
+    assert!(!maul(&hub_home, &["hub", "revoke", "d_nobody"])
+        .status
+        .success());
+}
