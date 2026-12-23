@@ -169,3 +169,13 @@ jobs:
         run: scripts/android-test.sh
       - name: Follow the quick start in a new project
         run: scripts/android-quickstart-test.sh
+
+  windows:
+    name: rust (windows-latest, CLI and daemon)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test the CLI and daemon against a real hub
+        run: cargo test -p maul -p maul-hubd

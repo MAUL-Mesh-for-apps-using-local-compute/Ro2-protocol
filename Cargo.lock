@@ -2315,6 +2315,18 @@ dependencies = [
 [[package]]
 name = "maul-hubd"
 version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "data-encoding",
+ "iroh",
+ "maul",
+ "maul-identity",
+ "maul-proto",
+ "serde",
+ "serde_json",
+ "tokio",
+]
 
 [[package]]
 name = "maul-identity"

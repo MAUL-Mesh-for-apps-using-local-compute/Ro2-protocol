@@ -179,3 +179,33 @@ fn a_revoked_device_is_refused() {
         .status
         .success());
 }
+
+/// Regression: a second connection from the same identity, while the first is
+/// open, used to hang. `conformance` holds two.
+#[test]
+fn conformance_finishes_against_a_live_hub() {
+    let (hub_home, device) = (temp_home("conf-hub"), temp_home("conf-device"));
+    let (_hub, link) = start_hub(&hub_home, &["--yes"]);
+    assert!(maul(&device, &["init"]).status.success());
+    assert!(maul(&device, &["pair", &link.to_string()]).status.success());
+
+    let mut conformance = Command::new(MAUL)
+        .arg("--home")
+        .arg(&device)
+        .arg("conformance")
+        .stdout(Stdio::null())
+        .spawn()
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(40);
+    let status = loop {
+        if let Some(status) = conformance.try_wait().unwrap() {
+            break status;
+        }
+        if Instant::now() > deadline {
+            let _ = conformance.kill();
+            panic!("conformance hung");
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    };
+    assert!(status.success(), "{status}");
+}

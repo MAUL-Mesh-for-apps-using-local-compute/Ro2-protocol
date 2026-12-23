@@ -90,6 +90,15 @@ struct Session {
 
 type SessionSlot = Mutex<Option<Session>>;
 
+/// Decides whether a device that proved it holds the pairing code may pair.
+/// Called on a blocking thread, one request at a time.
+pub type Approver = Arc<dyn Fn(&DeviceCert) -> bool + Send + Sync>;
+
+/// Asks on the terminal; `yes` approves without asking.
+pub fn terminal_approver(yes: bool) -> Approver {
+    Arc::new(move |cert| yes || ask(cert))
+}
+
 struct HubCtx {
     identity: Identity,
     /// For the record of paired devices.
@@ -98,7 +107,7 @@ struct HubCtx {
     hub_name: String,
     scheduler: Arc<Scheduler<Box<dyn Backend>>>,
     pairing: PairingHost,
-    auto_approve: bool,
+    approve: Approver,
     /// One approval question on the terminal at a time.
     prompt: tokio::sync::Mutex<()>,
 }
@@ -114,7 +123,7 @@ pub async fn cmd_hub_start(
     hub_name: String,
     model: Option<PathBuf>,
     llama_server: Option<PathBuf>,
-    auto_approve: bool,
+    approve: Approver,
     http_port: Option<u16>,
     reach: Reach,
 ) -> anyhow::Result<()> {
@@ -217,7 +226,7 @@ pub async fn cmd_hub_start(
         hub_name,
         scheduler,
         pairing,
-        auto_approve,
+        approve,
         prompt: Default::default(),
     });
 
@@ -403,7 +412,7 @@ async fn handle_hello(
 
 /// Strips characters that could rewrite the terminal line: the name comes
 /// from the network.
-fn printable(name: &str) -> String {
+pub fn printable(name: &str) -> String {
     name.chars()
         .filter(|c| {
             !c.is_control() && !matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
@@ -443,9 +452,7 @@ async fn handle_pair_request(
                 owner_id: &ctx.identity.owner_id,
             };
             ctx.pairing
-                .decide(&attempt, unix_now_secs() * 1000, |cert| {
-                    ctx.auto_approve || ask(cert)
-                })
+                .decide(&attempt, unix_now_secs() * 1000, |cert| (ctx.approve)(cert))
         })
         .await?
     };
