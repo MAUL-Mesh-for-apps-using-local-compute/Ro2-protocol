@@ -34,3 +34,18 @@ pub trait Backend: Send + Sync {
         cancelled: &AtomicBool,
     ) -> BackendOutcome;
 }
+
+/// Lets a caller pick a concrete backend at runtime (e.g. the CLI's hub
+/// command, choosing between `LlamaBackend` and a trivial echo backend
+/// depending on whether `--model` was given) while `Scheduler<B>` still
+/// only needs to know about one concrete, `Sized` `B`.
+impl Backend for Box<dyn Backend> {
+    fn run(
+        &self,
+        request: &Infer,
+        emit: &mut dyn FnMut(Delta),
+        cancelled: &AtomicBool,
+    ) -> BackendOutcome {
+        (**self).run(request, emit, cancelled)
+    }
+}

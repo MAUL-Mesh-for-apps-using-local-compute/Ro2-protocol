@@ -143,6 +143,26 @@ impl DeviceCert {
         verify_owner_signature(owner_public_key, &owner_signing_bytes, &owner_sig)
     }
 
+    /// Replaces `owner_sig` with a fresh signature by `owner`, leaving
+    /// every hardware-signed field (including `hw_sig`) untouched — for
+    /// pairing (`PROTOCOL.md` §7 step 3: "the master's owner adopts it
+    /// (owner root signs its cert)"). The apprentice is expected to have
+    /// already baked the adopting owner's `owner_id` into the fields
+    /// `hw_sig` covers (it learns that `owner_id` from the pairing
+    /// QR/announce before self-signing), so this never changes
+    /// `owner_id` itself — only whose key backs `owner_sig`.
+    pub fn owner_adopt(mut self, owner: &OwnerRoot) -> Result<Self, IdentityError> {
+        let hw_sig: [u8; 64] = BASE64
+            .decode(self.hw_sig.as_bytes())
+            .map_err(|_| IdentityError::MalformedField("hw_sig"))?
+            .try_into()
+            .map_err(|_| IdentityError::MalformedField("hw_sig"))?;
+        let mut owner_signing_bytes = self.hw_signing_bytes();
+        owner_signing_bytes.extend_from_slice(&hw_sig);
+        self.owner_sig = BASE64.encode(&owner.sign(&owner_signing_bytes));
+        Ok(self)
+    }
+
     /// Checks this certificate's `iroh_node_id` against the node ID a live
     /// connection actually presented, per `PROTOCOL.md` §2's hello
     /// verification rules.
@@ -199,6 +219,26 @@ mod tests {
         cert.hw_sig = BASE64.encode(&sig_bytes);
         let err = cert.verify(&owner.public_key()).unwrap_err();
         assert_eq!(err, IdentityError::InvalidHwSignature);
+    }
+
+    #[test]
+    fn owner_adopt_lets_a_different_owner_chain_the_cert() {
+        let (cert, _original_owner, _hw_signer) = make_cert();
+        let adopting_owner = OwnerRoot::generate();
+        let adopted = cert.clone().owner_adopt(&adopting_owner).unwrap();
+        adopted.verify(&adopting_owner.public_key()).unwrap();
+        // hw_sig (and every hw-signed field) is untouched by adoption.
+        assert_eq!(adopted.hw_sig, cert.hw_sig);
+        assert_eq!(adopted.owner_id, cert.owner_id);
+    }
+
+    #[test]
+    fn owner_adopt_rejects_a_malformed_hw_sig() {
+        let (mut cert, _owner, _hw_signer) = make_cert();
+        cert.hw_sig = "not base64!!".to_string();
+        let adopting_owner = OwnerRoot::generate();
+        let err = cert.owner_adopt(&adopting_owner).unwrap_err();
+        assert_eq!(err, IdentityError::MalformedField("hw_sig"));
     }
 
     #[test]

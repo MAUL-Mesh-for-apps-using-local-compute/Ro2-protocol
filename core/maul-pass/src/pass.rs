@@ -1,8 +1,26 @@
 //! Issuing, attenuating and authorizing Biscuit-backed passes, per
 //! `PROTOCOL.md` §5.
 
+use std::time::Duration;
+
 use biscuit_auth::builder::{AuthorizerBuilder, BiscuitBuilder, BlockBuilder};
+use biscuit_auth::datalog::RunLimits;
 use biscuit_auth::{Biscuit, PrivateKey, PublicKey};
+
+/// `biscuit-auth`'s own `RunLimits::default()` budgets only 1ms of
+/// Datalog execution time — tuned for a quiet machine, not a busy one.
+/// Under real load (or a loaded CI runner — `biscuit-auth`'s own test
+/// suite bumps this to 10s for exactly that reason), that default makes
+/// `authorize()` spuriously reject a valid pass with a
+/// "Reached Datalog execution limits" error. Our authority blocks are
+/// small and fixed-shape, so a much larger budget costs nothing in the
+/// normal case while removing this flakiness.
+fn generous_limits() -> RunLimits {
+    RunLimits {
+        max_time: Duration::from_millis(100),
+        ..RunLimits::default()
+    }
+}
 
 use crate::error::PassError;
 use crate::facts::PassFacts;
@@ -141,6 +159,7 @@ pub fn authorize(
     authorizer = authorizer
         .code("deny if pass_id($p), revoked($p);\nallow if true;")
         .map_err(|e| PassError::InvalidToken(e.to_string()))?;
+    authorizer = authorizer.set_limits(generous_limits());
 
     let mut authorizer = authorizer
         .build(&biscuit)

@@ -51,6 +51,17 @@ impl OwnerRoot {
         self.signing_key.verifying_key().to_bytes()
     }
 
+    /// Restores an [`OwnerRoot`] directly from a raw 32-byte seed (as
+    /// returned by [`secret_bytes`](Self::secret_bytes)) — for a caller
+    /// (the CLI's local identity store) that already keeps the seed in
+    /// its own storage format, rather than the human-typable recovery
+    /// code [`import_recovery_code`](Self::import_recovery_code) parses.
+    pub fn from_secret_bytes(seed: &[u8; 32]) -> Self {
+        Self {
+            signing_key: SigningKey::from_bytes(seed),
+        }
+    }
+
     /// The raw Ed25519 seed (32 bytes) backing this keypair. This is key
     /// material — treat it the same way a private key is treated elsewhere
     /// (`CLAUDE.md`: "secrets only via environment or keychain"). Exposed so
