@@ -88,7 +88,12 @@ jobs:
         run: |
           echo "$MODEL_SHA256  ${{ runner.temp }}/model.gguf" | shasum -a 256 -c -
       - name: cargo test (llama backend adapter)
-        run: cargo test -p maul-hub --features llama-integration --test llama_backend
+        # --test-threads=1: the two tests in this file each spawn their own
+        # llama-server process; running them concurrently on a CI runner's
+        # limited CPU let both health-check polls time out under
+        # contention (seen as a flaky "llama-server did not become
+        # healthy" failure). One at a time removes that contention.
+        run: cargo test -p maul-hub --features llama-integration --test llama_backend -- --test-threads=1
         env:
           RO2_LLAMA_SERVER: /opt/homebrew/bin/llama-server
           RO2_LLAMA_MODEL: ${{ runner.temp }}/model.gguf
