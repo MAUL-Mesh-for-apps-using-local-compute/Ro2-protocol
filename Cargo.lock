@@ -2263,6 +2263,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "maul-bench"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "maul-client",
+ "maul-proto",
+ "maul-router",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "maul-client"
 version = "0.1.0"
 dependencies = [

@@ -36,7 +36,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G5.1 | Protocol docs and site | AUTO | PASS_WITH_NOTE | 2026-12-24 | Markdown on GitHub; no published website |
 | G5.2 | Repo polish | AUTO | WAITING_HUMAN | 2026-12-24 | Private vulnerability reporting is off (HUMAN_TASKS.md) |
 | G5.3 | Public repository launch | HUMAN | TODO | | |
-| G6.1 | Benchmark harness | AUTO | TODO | | |
+| G6.1 | Benchmark harness | AUTO | WAITING_HUMAN | 2026-12-24 | Harness works; needs a fallback endpoint |
 | G6.2 | Benchmark on real hardware | DEVICE | TODO | | |
 | G7.1 | Security review | AUTO + HUMAN | IN_PROGRESS | 2026-12-24 | Fuzz campaign and maintainer decision on §11 left |
 | G7.2 | Reliability | AUTO | BLOCKED | 2026-12-24 | Chaos run 98.97% (target >99%); 72 h soak not run |
