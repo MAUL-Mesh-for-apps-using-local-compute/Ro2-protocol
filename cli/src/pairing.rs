@@ -14,6 +14,9 @@ use crate::wire::{bind_endpoint, parse_direct_addr};
 /// Longer than the code lives, so a slow approval is the hub's call.
 const REPLY_TIMEOUT: Duration = Duration::from_secs(330);
 
+/// Per address, so an unreachable one doesn't hold up the next.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+
 pub async fn cmd_pair(store: &Store, link: &str) -> anyhow::Result<()> {
     let mut identity = store.load_identity()?;
     let link: PairingLink = link.parse()?;
@@ -35,7 +38,9 @@ pub async fn cmd_pair(store: &Store, link: &str) -> anyhow::Result<()> {
     let mut reached = None;
     for addr in &link.addrs {
         let target = parse_direct_addr(&link.node_id, addr)?;
-        if let Ok(connection) = endpoint.connect(target).await {
+        if let Ok(Ok(connection)) =
+            tokio::time::timeout(CONNECT_TIMEOUT, endpoint.connect(target)).await
+        {
             reached = Some((connection, addr.clone()));
             break;
         }

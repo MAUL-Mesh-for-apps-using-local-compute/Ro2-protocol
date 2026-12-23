@@ -1,9 +1,9 @@
 //! Shared wire helpers: endpoint/address construction and the `hello`
 //! handshake, per `PROTOCOL.md` §1-§2. This CLI dials hubs directly by
-//! IP (no relay) — see `store::KnownHub`'s doc comment for why that's a
+//! IP (no relay yet) — see `store::KnownHub`'s doc comment for why that's a
 //! reasonable scope for this gate.
 
-use std::net::{Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use iroh::{EndpointAddr, EndpointId};
 use maul_net::{MessageStream, NetConfig, NetEndpoint};
@@ -33,6 +33,26 @@ pub fn direct_socket_addr(endpoint: &NetEndpoint) -> SocketAddr {
         .map(|socket| socket.port())
         .unwrap_or(0);
     SocketAddr::new(Ipv4Addr::LOCALHOST.into(), port)
+}
+
+/// The addresses a hub puts in its pairing link: its private (home or
+/// office network) IPv4 addresses, then loopback for same-machine use.
+pub fn advertised_addrs(endpoint: &NetEndpoint) -> Vec<SocketAddr> {
+    lan_then_loopback(
+        endpoint.addr().ip_addrs().copied(),
+        direct_socket_addr(endpoint),
+    )
+}
+
+fn lan_then_loopback(
+    found: impl Iterator<Item = SocketAddr>,
+    loopback: SocketAddr,
+) -> Vec<SocketAddr> {
+    found
+        .filter(|addr| matches!(addr.ip(), IpAddr::V4(ip) if ip.is_private()))
+        .take(3)
+        .chain([loopback])
+        .collect()
 }
 
 /// Parses a `node_id`/`"ip:port"` pair (as carried in a pairing link
@@ -73,5 +93,20 @@ pub async fn send_hello(
             anyhow::bail!("hello rejected: {:?} ({})", err.code, err.message)
         }
         other => anyhow::bail!("unexpected reply to hello: {other:?}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::lan_then_loopback;
+
+    #[test]
+    fn only_private_addresses_are_advertised_and_loopback_comes_last() {
+        let parse = |s: &str| s.parse().unwrap();
+        let found = ["8.8.8.8:1", "192.168.1.5:1", "169.254.0.2:1", "10.0.0.7:1"];
+        assert_eq!(
+            lan_then_loopback(found.iter().map(|s| parse(s)), parse("127.0.0.1:1")),
+            ["192.168.1.5:1", "10.0.0.7:1", "127.0.0.1:1"].map(parse)
+        );
     }
 }
