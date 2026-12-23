@@ -2,13 +2,14 @@
 //! with a hub (`PROTOCOL.md` §7), and stream inference from it (§2-§4).
 //! The CLI and the SDKs share this code.
 //!
-//! Connections are direct by IP; relays are not supported yet.
+//! Connections are direct by IP, or through a relay named in the pairing
+//! link. This project runs no relay: the hub's owner chooses one.
 
 use std::net::SocketAddr;
 use std::time::Duration;
 
 use data_encoding::BASE64;
-use iroh::{EndpointAddr, EndpointId};
+use iroh::{EndpointAddr, EndpointId, RelayMode, RelayUrl};
 use maul_identity::{pairing_proof, DeviceCert, IdentityError, OwnerRoot, SoftwareSigner};
 use maul_net::{MessageStream, NetConfig, NetConnection, NetEndpoint, NetError};
 use maul_proto::{
@@ -22,8 +23,7 @@ use crate::rfc3339::now_rfc3339;
 
 /// Longer than a pairing code lives, so a slow approval is the hub's call.
 const PAIR_REPLY_TIMEOUT: Duration = Duration::from_secs(330);
-/// Per address, so an unreachable one doesn't hold up the next.
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Why talking to a hub failed.
 #[derive(Debug, Error)]
@@ -108,8 +108,11 @@ impl Identity {
 pub struct KnownHub {
     pub name: String,
     pub node_id: String,
-    /// The `ip:port` that answered at pairing time.
-    pub addr: String,
+    /// The hub's direct `ip:port` hints.
+    pub addrs: Vec<String>,
+    /// The relay the hub can be reached through, if it uses one.
+    #[serde(default)]
+    pub relay: Option<String>,
     pub owner_root_public_key_b64: String,
     pub device_cert_b64: String,
     pub pass_b64: String,
@@ -127,24 +130,57 @@ pub fn decode_device_cert(encoded: &str) -> Result<DeviceCert, IdentityError> {
     serde_json::from_slice(&bytes).map_err(|_| malformed())
 }
 
-/// Binds this identity's endpoint, without a relay.
-pub async fn bind_endpoint(identity: &Identity) -> Result<NetEndpoint, NetError> {
-    NetEndpoint::bind(NetConfig {
+/// Binds this identity's endpoint. With no `relay`, only direct connections
+/// are possible. `relay_only` turns direct paths off.
+pub async fn bind_endpoint(
+    identity: &Identity,
+    relay: Option<&str>,
+    relay_only: bool,
+) -> Result<NetEndpoint, RemoteError> {
+    let relay_mode = match relay {
+        Some(url) => RelayMode::custom([relay_url(url)?]),
+        None => RelayMode::Disabled,
+    };
+    Ok(NetEndpoint::bind(NetConfig {
         secret_key: iroh::SecretKey::from_bytes(&identity.node_secret),
-        relay_mode: iroh::RelayMode::Disabled,
+        relay_mode,
         max_idle_timeout: None,
+        relay_only,
     })
-    .await
+    .await?)
 }
 
-fn direct_addr(node_id: &str, addr: &str) -> Result<EndpointAddr, RemoteError> {
+fn relay_url(url: &str) -> Result<RelayUrl, RemoteError> {
+    url.parse()
+        .map_err(|_| RemoteError::Address(url.to_string()))
+}
+
+/// Dials every known path to the hub at once; iroh uses the best that works.
+async fn dial(
+    identity: &Identity,
+    node_id: &str,
+    addrs: &[String],
+    relay: Option<&str>,
+) -> Result<(NetEndpoint, NetConnection), RemoteError> {
     let id: EndpointId = node_id
         .parse()
         .map_err(|_| RemoteError::Address(node_id.to_string()))?;
-    let socket: SocketAddr = addr
-        .parse()
-        .map_err(|_| RemoteError::Address(addr.to_string()))?;
-    Ok(EndpointAddr::new(id).with_ip_addr(socket))
+    let mut target = EndpointAddr::new(id);
+    for addr in addrs {
+        let socket: SocketAddr = addr
+            .parse()
+            .map_err(|_| RemoteError::Address(addr.clone()))?;
+        target = target.with_ip_addr(socket);
+    }
+    if let Some(url) = relay {
+        target = target.with_relay_url(relay_url(url)?);
+    }
+    let endpoint = bind_endpoint(identity, relay, false).await?;
+    let connection = tokio::time::timeout(CONNECT_TIMEOUT, endpoint.connect(target))
+        .await
+        .map_err(|_| RemoteError::Unreachable)?
+        .map_err(|_| RemoteError::Unreachable)?;
+    Ok((endpoint, connection))
 }
 
 fn unexpected(message: Message) -> RemoteError {
@@ -171,18 +207,8 @@ pub async fn pair(identity: &mut Identity, link: &str) -> Result<KnownHub, Remot
     let device_cert = encode_device_cert(&self_signed);
     let proof = BASE64.encode(&pairing_proof(&link.code, &device_cert));
 
-    let endpoint = bind_endpoint(identity).await?;
-    let mut reached = None;
-    for addr in &link.addrs {
-        let target = direct_addr(&link.node_id, addr)?;
-        if let Ok(Ok(connection)) =
-            tokio::time::timeout(CONNECT_TIMEOUT, endpoint.connect(target)).await
-        {
-            reached = Some((connection, addr.clone()));
-            break;
-        }
-    }
-    let (connection, addr) = reached.ok_or(RemoteError::Unreachable)?;
+    let (_endpoint, connection) =
+        dial(identity, &link.node_id, &link.addrs, link.relay.as_deref()).await?;
 
     let mut stream = connection.open_stream().await?;
     stream
@@ -217,7 +243,8 @@ pub async fn pair(identity: &mut Identity, link: &str) -> Result<KnownHub, Remot
     Ok(KnownHub {
         name: link.hub_name,
         node_id: link.node_id,
-        addr,
+        addrs: link.addrs,
+        relay: link.relay,
         owner_root_public_key_b64: pair_ok.owner_root_public_key,
         device_cert_b64: pair_ok.device_cert,
         pass_b64: pair_ok.pass,
@@ -236,10 +263,8 @@ pub struct Session {
 impl Session {
     /// Connects and says `hello` with the pass from pairing.
     pub async fn connect(identity: &Identity, hub: &KnownHub) -> Result<Self, RemoteError> {
-        let endpoint = bind_endpoint(identity).await?;
-        let connection = endpoint
-            .connect(direct_addr(&hub.node_id, &hub.addr)?)
-            .await?;
+        let (endpoint, connection) =
+            dial(identity, &hub.node_id, &hub.addrs, hub.relay.as_deref()).await?;
         let mut stream = connection.open_stream().await?;
         stream
             .send(&Message::Hello(Hello {

@@ -53,6 +53,7 @@ async fn stranger(node_id: &str, addr: &str) -> (NetEndpoint, NetConnection) {
         secret_key: iroh::SecretKey::generate(),
         relay_mode: iroh::RelayMode::Disabled,
         max_idle_timeout: None,
+        relay_only: false,
     })
     .await
     .unwrap();

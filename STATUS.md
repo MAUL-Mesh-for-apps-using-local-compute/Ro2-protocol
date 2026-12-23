@@ -22,7 +22,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G2.3 | Pairing | AUTO | PASSED | 2026-12-23 | QR code not yet scanned with a camera; link is loopback-only until G2.5 |
 | G2.4 | Reference model config | AUTO | PASSED | 2026-12-23 | One model (ADR 0009); PR #6 |
 | G2.6 | Local OpenAI-compatible endpoint | AUTO | PASSED | 2026-12-23 | Added by ADR 0013 |
-| G2.5 | Two-machine test | DEVICE | TODO | | Needs relay support and a second machine; SDK work may proceed (ADR 0010) |
+| G2.5 | Two-machine test | DEVICE | WAITING_HUMAN | 2026-12-24 | Script and relay support ready; needs a second machine |
 | G3.1 | Swift package (MAULClient) | AUTO | IN_PROGRESS | 2026-12-23 | |
 | G3.2 | Kotlin core library | AUTO | IN_PROGRESS | 2026-12-24 | Acceptance checks pass in CI; quick start and doc examples left |
 | G3.3 | Discovery parity | AUTO + DEVICE | TODO | | |

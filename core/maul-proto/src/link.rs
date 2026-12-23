@@ -30,6 +30,8 @@ pub struct PairingLink {
     pub owner_id: String,
     /// `a` (optional, repeatable): direct `ip:port` hints.
     pub addrs: Vec<String>,
+    /// `r` (optional): the URL of a relay the hub can be reached through.
+    pub relay: Option<String>,
 }
 
 /// Why a string is not a usable pairing link.
@@ -91,6 +93,9 @@ impl fmt::Display for PairingLink {
         for addr in &self.addrs {
             write!(f, "&a={}", encode(addr))?;
         }
+        if let Some(relay) = &self.relay {
+            write!(f, "&r={}", encode(relay))?;
+        }
         Ok(())
     }
 }
@@ -105,6 +110,7 @@ impl FromStr for PairingLink {
             .ok_or(LinkError::NotPairingLink)?;
         let (mut node_id, mut code, mut hub_name, mut owner_id) = Default::default();
         let mut addrs = Vec::new();
+        let mut relay = None;
         for pair in query.split('&') {
             let Some((key, value)) = pair.split_once('=') else {
                 continue;
@@ -116,6 +122,7 @@ impl FromStr for PairingLink {
                 "h" => hub_name = value,
                 "o" => owner_id = value,
                 "a" => addrs.push(value),
+                "r" => relay = Some(value),
                 // Unknown parameters are ignored so the link can grow.
                 _ => {}
             }
@@ -133,6 +140,7 @@ impl FromStr for PairingLink {
             hub_name: required(hub_name, "h")?,
             owner_id: required(owner_id, "o")?,
             addrs,
+            relay,
         })
     }
 }
@@ -149,6 +157,7 @@ mod tests {
             hub_name: "Ayush's & Co = 100% café".into(),
             owner_id: "o_1".into(),
             addrs: vec!["127.0.0.1:1".into(), "[::1]:2".into()],
+            relay: Some("http://relay.example:3340/".into()),
         };
         assert_eq!(link.to_string().parse::<PairingLink>(), Ok(link));
     }

@@ -2246,6 +2246,7 @@ dependencies = [
  "data-encoding",
  "futures-util",
  "iroh",
+ "iroh-relay",
  "maul-client",
  "maul-hub",
  "maul-identity",
