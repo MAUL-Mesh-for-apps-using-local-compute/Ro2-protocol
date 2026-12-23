@@ -75,6 +75,7 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `maul-ffi` | `uniffi` (`tokio`; `cli` for the generator only) | 0.33.0 | MPL-2.0 | Generates the Swift, Kotlin and Python bindings | G3.1 |
 | `maul-ffi` generator (build time only, not shipped) | `target-lexicon` | 0.13.6 | Apache-2.0 WITH LLVM-exception | Pulled in by `uniffi_bindgen`; allowed by ADR 0011 | G3.1 |
 | `cli` | `axum` 0.8.9, `futures-util` 0.3 (both already in the graph via `iroh`) | as locked | MIT | Local OpenAI-compatible endpoint | G2.6 |
+| `hubd` (Windows only) | `windows-services` | 0.101.0 | MIT OR Apache-2.0 | Answers the Windows service control manager, ADR 0016 | G4.1 |
 | `android/sdk` | `net.java.dev.jna:jna` | 5.12.0 | Apache-2.0 (dual-licensed with LGPL; used under Apache-2.0) | UniFFI's Kotlin runtime | G3.2 |
 | `android/sdk` | `kotlinx-coroutines-core` | 1.11.0 | Apache-2.0 | `Flow` API | G3.2 |
 | `android/sdk` (tests only) | `org.testng:testng` | 7.11.0 | Apache-2.0 | Test runner; JUnit (EPL) is not allow-listed | G3.2 |
