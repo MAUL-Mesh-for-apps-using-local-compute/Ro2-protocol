@@ -656,7 +656,7 @@ async fn handle_presence(
             v: V1,
             models_loaded: vec![MODEL_ID.to_string()],
             free_memory_mb: 0,
-            queue_depth: 0,
+            queue_depth: ctx.scheduler.running(),
             on_power: true,
             thermal: maul_proto::Thermal::Nominal,
             p50_latency_ms: None,

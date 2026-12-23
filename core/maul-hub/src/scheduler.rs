@@ -163,6 +163,16 @@ impl<B: Backend + 'static> Scheduler<B> {
         }
     }
 
+    /// How many requests are running now, for presence frames.
+    pub fn running(&self) -> u32 {
+        self.in_flight
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|in_flight| !in_flight.handle.is_finished())
+            .count() as u32
+    }
+
     pub fn is_finished(&self, request_id: Uuid) -> bool {
         self.in_flight
             .lock()

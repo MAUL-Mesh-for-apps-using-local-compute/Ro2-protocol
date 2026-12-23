@@ -153,6 +153,7 @@ Performance numbers in gates are targets set before measurement. If a target is 
 
 ## Dependency map (what can run in parallel)
 - L0 → L1 → L2 are strictly sequential.
+- ADR 0015: the other AUTO gates and parts may also proceed while G2.5 is `WAITING_HUMAN`; the release rule below still applies.
 - Exception (ADR 0010): L3 and the L5 docs gates may start while G2.5 is `WAITING_HUMAN`. Nothing is announced, tagged or published until G2.5 has passed.
 - L3 (SDKs) and L4 (more hubs/routing) can both start after L2, and can proceed in parallel with each other.
 - L5 (open-source release) needs L2 at minimum for the quick starts to be real; benefits from L3 being done too.

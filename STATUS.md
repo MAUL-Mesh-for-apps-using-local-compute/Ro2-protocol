@@ -31,7 +31,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G3.6 | MCP and IDE recipes | AUTO | WAITING_HUMAN | 2026-12-24 | Script recipe tested; no editor tried |
 | G4.1 | Headless hub daemon | AUTO | TODO | | |
 | G4.2 | GPU backends | AUTO + DEVICE | TODO | | |
-| G4.3 | Multi-hub scheduling | AUTO | TODO | | |
+| G4.3 | Multi-hub scheduling | AUTO | PASSED | 2026-12-24 | |
 | G4.4 | Router v2 — escalation | AUTO | TODO | | |
 | G5.1 | Protocol docs and site | AUTO | TODO | | |
 | G5.2 | Repo polish | AUTO | WAITING_HUMAN | 2026-12-24 | Private vulnerability reporting is off (HUMAN_TASKS.md) |
