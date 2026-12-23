@@ -34,7 +34,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G4.3 | Multi-hub scheduling | AUTO | TODO | | |
 | G4.4 | Router v2 — escalation | AUTO | TODO | | |
 | G5.1 | Protocol docs and site | AUTO | TODO | | |
-| G5.2 | Repo polish | AUTO | TODO | | |
+| G5.2 | Repo polish | AUTO | IN_PROGRESS | 2026-12-24 | |
 | G5.3 | Public repository launch | HUMAN | TODO | | |
 | G6.1 | Benchmark harness | AUTO | TODO | | |
 | G6.2 | Benchmark on real hardware | DEVICE | TODO | | |

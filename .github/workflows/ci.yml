@@ -140,3 +140,12 @@ jobs:
           node-version: 22
       - name: Tests and example against a real hub
         run: scripts/js-test.sh
+
+  fresh-clone:
+    name: fresh clone and quick start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build, test and follow the README from a clean clone
+        run: scripts/fresh-clone-test.sh

@@ -25,6 +25,13 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 ## Waiting now
 <!-- The agent writes current asks here with exact steps -->
 
+- **G5.2 (before launch, 2 minutes):** `SECURITY.md` tells people to report
+  privately, but that is switched off.
+  1. On GitHub open the repository → **Settings** → **Advanced Security**.
+  2. Next to **Private vulnerability reporting**, click **Enable**.
+  3. Optional: **Issues** → **Labels** → **New label** → `good first issue`,
+     if it is not already there.
+
 - **G1.1 (passed, non-blocking):** a new nightly GitHub Actions workflow, `.github/workflows/fuzz-nightly.yml`, fuzzes `maul-proto`'s frame decoder for 10 minutes every night at 07:00 UTC. This sandbox has no way to see this repo's Actions runs, so once it's merged:
   1. Go to the repo's **Actions** tab → **Fuzz (nightly)** workflow.
   2. Either wait for the first scheduled run, or click **Run workflow** to trigger it immediately (it's also listed under `workflow_dispatch`).

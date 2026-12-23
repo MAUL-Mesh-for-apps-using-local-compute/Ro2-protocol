@@ -1,26 +1,69 @@
 # Rule of Two
 
-**Rule of Two** is an open wire protocol for sharing AI inference work across the devices a person already owns: a *master* device (a hub) serves models; *apprentice* devices (phones, tablets, laptops, scripts) send steps of an agent's work to it over an end-to-end encrypted, dial-by-key transport.
+[![CI](https://github.com/MAUL-Mesh-for-apps-using-local-compute/Ro2-protocol/actions/workflows/ci.yml/badge.svg)](https://github.com/MAUL-Mesh-for-apps-using-local-compute/Ro2-protocol/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-This repository holds the protocol spec, a Rust reference implementation (core engine, reference hub, reference CLI), and thin client SDKs that just speak the protocol. It does **not** hold a consumer product — no companion apps, no accounts/billing, no hosted services, no vendor-specific on-device AI integrations. Those belong to a separate product built on top of this protocol. See [`docs/decisions/0004-scope-repo-to-protocol-and-reference-implementation.md`](docs/decisions/0004-scope-repo-to-protocol-and-reference-implementation.md) for the full rationale.
+An open wire protocol for sharing AI inference across the devices a person
+already owns. A **hub** serves models; phones, tablets, laptops and scripts
+send it work over an end-to-end encrypted connection, addressed by public key.
 
-> This repository is under active build-out. See [`STATUS.md`](STATUS.md) for current gate status and [`HUMAN_TASKS.md`](HUMAN_TASKS.md) for what is waiting on the maintainer.
+> **Early development. Not ready for general use.** Connections work only on
+> one machine or one local network (no relay support yet), and it has not yet
+> been tested between two physical machines.
 
-## What is here
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) — technical design.
-- [`PROTOCOL.md`](PROTOCOL.md) / [`spec/`](spec/) — the normative Rule of Two wire protocol, JSON Schemas, and conformance test vectors.
-- [`GATES.md`](GATES.md) — the build plan, as levels and gates with acceptance checks.
-- `core/` — the Rust workspace implementing Rule of Two (`maul-proto`, `maul-identity`, `maul-pass`, `maul-net`, `maul-router`, `maul-sim`, `maul-ffi`, and more).
-- `cli/` — the `maul` reference command-line tool.
-- `hubd/` — the headless reference hub daemon (Linux/Windows).
-- `apple/sdk`, `android/sdk` — thin Swift and Kotlin client SDKs.
-- `clients/` — JS/TS and Python clients.
-- `bench/` — benchmark harness and results for the reference implementation.
+```mermaid
+flowchart LR
+    subgraph devices [Your other devices]
+        A[Swift / Python / CLI]
+    end
+    subgraph hub [Hub]
+        S[pairing, passes, scheduler] --> B[llama-server, loopback only]
+        L[local OpenAI-style API] --> S
+    end
+    A -- "rule-of-two/1 over QUIC" --> S
+    J[scripts and editors on the hub] -- "127.0.0.1 + token" --> L
+```
 
-## Status
+## Quick start
 
-This project is licensed under the [MIT License](LICENSE) and is not yet ready for general use. Quick-start instructions will land here once the reference implementation and SDKs ship (see `GATES.md` levels 2 and 3).
+Needs [Rust](https://rustup.rs). Without a model the hub echoes your message,
+which is enough to try pairing.
 
-## Contributing
+```sh
+git clone https://github.com/MAUL-Mesh-for-apps-using-local-compute/Ro2-protocol.git
+cd Ro2-protocol
 
-Not yet open for external contributions. `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` will land before the Level 5 public launch.
+# Terminal 1: the hub
+cargo run -p maul -- init
+cargo run -p maul -- hub start
+
+# Terminal 2: another device (its own --home), using the link the hub printed
+cargo run -p maul -- --home .demo-client init
+cargo run -p maul -- --home .demo-client pair 'maul://pair?...'
+# answer "y" in terminal 1
+cargo run -p maul -- --home .demo-client chat "hello"
+```
+
+For real answers, install `llama-server` (llama.cpp) and add
+`--model /path/to/model.gguf` to `hub start`.
+
+## Libraries
+
+| Language | Where | State |
+| --- | --- | --- |
+| Rust | [`core/maul-client`](core/maul-client) | used by the CLI |
+| Swift | [`apple/sdk`](apple/sdk) | first version, build from source |
+| Python | [`python`](python) | first version, build from source |
+
+None is published to a package registry yet.
+
+## Documents
+
+- [`PROTOCOL.md`](PROTOCOL.md) and [`spec/`](spec/): the protocol, JSON Schemas, test vectors.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): design and security model.
+- [`STATUS.md`](STATUS.md) and [`GATES.md`](GATES.md): what is built and what is next.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md).
+
+This repository is the protocol, a reference implementation and thin client
+libraries. It holds no consumer app or hosted service
+([ADR 0004](docs/decisions/0004-scope-repo-to-protocol-and-reference-implementation.md)).
