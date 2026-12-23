@@ -30,6 +30,21 @@ jobs:
         run: cargo build --workspace --all-targets
       - name: cargo test
         run: cargo test --workspace
+      - name: Install, start and stop the systemd service
+        if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$USER"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          for i in $(seq 30); do [ -S "$XDG_RUNTIME_DIR/bus" ] && break; sleep 1; done
+          mkdir -p ~/.cargo/bin ~/.config/systemd/user
+          cp target/debug/maul-hubd ~/.cargo/bin/
+          cp hubd/install/maul-hubd.service ~/.config/systemd/user/
+          systemctl --user daemon-reload
+          systemctl --user enable --now maul-hubd
+          for i in $(seq 60); do [ -s ~/.maul/web-url ] && break; sleep 1; done
+          curl --fail --silent --show-error "$(cat ~/.maul/web-url)" >/dev/null
+          systemctl --user is-active maul-hubd
+          systemctl --user disable --now maul-hubd
 
   cargo-audit:
     name: cargo audit

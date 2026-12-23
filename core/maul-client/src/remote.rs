@@ -14,7 +14,8 @@ use iroh::{EndpointAddr, EndpointId, RelayMode, RelayUrl};
 use maul_identity::{pairing_proof, DeviceCert, IdentityError, OwnerRoot, SoftwareSigner};
 use maul_net::{MessageStream, NetConfig, NetConnection, NetEndpoint, NetError};
 use maul_proto::{
-    ClientInfo, Delta, Hello, HelloOk, Infer, Message, PairRequest, PairingLink, Platform, Sdk, V1,
+    ClientInfo, Delta, Done, Hello, HelloOk, Infer, Message, PairRequest, PairingLink, Platform,
+    Sdk, V1,
 };
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -311,7 +312,7 @@ impl Session {
         stream.send(&Message::Infer(request)).await?;
         Ok(Reply {
             stream,
-            done: false,
+            done: None,
             _link: Arc::clone(&self.link),
         })
     }
@@ -320,21 +321,26 @@ impl Session {
 /// The streamed answer to one [`Session::infer`].
 pub struct Reply {
     stream: MessageStream,
-    done: bool,
+    done: Option<Done>,
     // A reply outlives its `Session` if the caller drops that first.
     _link: Arc<Link>,
 }
 
 impl Reply {
+    /// The hub's closing summary, once [`Reply::next`] has returned `None`.
+    pub fn done(&self) -> Option<&Done> {
+        self.done.as_ref()
+    }
+
     /// The next piece of the answer, or `None` once the hub says it's done.
     pub async fn next(&mut self) -> Result<Option<Delta>, RemoteError> {
-        if self.done {
+        if self.done.is_some() {
             return Ok(None);
         }
         match self.stream.recv().await? {
             Message::Chunk(chunk) => Ok(Some(chunk.delta)),
-            Message::Done(_) => {
-                self.done = true;
+            Message::Done(done) => {
+                self.done = Some(done);
                 Ok(None)
             }
             other => Err(unexpected(other)),

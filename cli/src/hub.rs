@@ -41,7 +41,7 @@ use maul_client::rfc3339::{format_unix_secs, now_rfc3339, unix_now_secs};
 /// The one model this reference hub serves. Naming a catalog of real
 /// models is G2.4's job; this gate only needs one to exercise the
 /// backend adapter and the CLI end to end.
-const MODEL_ID: &str = "reference-model";
+pub(crate) const MODEL_ID: &str = "reference-model";
 const ONE_YEAR_SECS: u64 = 365 * 24 * 60 * 60;
 
 /// A trivial backend used when `hub start` isn't given `--model`: echoes

@@ -8,7 +8,11 @@ Nothing has been released.
 - Reference hub and `maul` CLI, with a `llama-server` backend.
 - Pairing links with a QR code; home-network addresses in the link.
 - Local OpenAI-compatible endpoint (loopback, token).
-- First Swift and Python client libraries.
+- First Swift, Kotlin, Python and JavaScript client libraries.
+- `maul serve`: the local endpoint on a paired device, used by Node to reach
+  a hub over the mesh.
+- `maul-hubd`, a background hub with a loopback web page; systemd unit and
+  Windows service installer.
 
 ### Security
 
