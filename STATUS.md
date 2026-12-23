@@ -24,17 +24,17 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G2.6 | Local OpenAI-compatible endpoint | AUTO | PASSED | 2026-12-23 | Added by ADR 0013 |
 | G2.5 | Two-machine test | DEVICE | TODO | | Needs relay support and a second machine; SDK work may proceed (ADR 0010) |
 | G3.1 | Swift package (MAULClient) | AUTO | IN_PROGRESS | 2026-12-23 | |
-| G3.2 | Kotlin core library | AUTO | TODO | | |
+| G3.2 | Kotlin core library | AUTO | IN_PROGRESS | 2026-12-24 | Built and tested in CI only |
 | G3.3 | Discovery parity | AUTO + DEVICE | TODO | | |
 | G3.4 | JS/TS client | AUTO | IN_PROGRESS | 2026-12-23 | Mesh access from Node not built |
-| G3.5 | Python client | AUTO | IN_PROGRESS | 2026-12-23 | |
+| G3.5 | Python client | AUTO | PASS_WITH_NOTE | 2026-12-24 | Examples run in CI; PyPI publishing is part of G7.4 |
 | G3.6 | MCP and IDE recipes | AUTO | TODO | | |
 | G4.1 | Headless hub daemon | AUTO | TODO | | |
 | G4.2 | GPU backends | AUTO + DEVICE | TODO | | |
 | G4.3 | Multi-hub scheduling | AUTO | TODO | | |
 | G4.4 | Router v2 — escalation | AUTO | TODO | | |
 | G5.1 | Protocol docs and site | AUTO | TODO | | |
-| G5.2 | Repo polish | AUTO | IN_PROGRESS | 2026-12-24 | |
+| G5.2 | Repo polish | AUTO | WAITING_HUMAN | 2026-12-24 | Private vulnerability reporting is off (HUMAN_TASKS.md) |
 | G5.3 | Public repository launch | HUMAN | TODO | | |
 | G6.1 | Benchmark harness | AUTO | TODO | | |
 | G6.2 | Benchmark on real hardware | DEVICE | TODO | | |

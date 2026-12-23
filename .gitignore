@@ -37,3 +37,5 @@ python/maul/*.dylib
 python/build/
 python/*.egg-info/
 .demo-client/
+android/sdk/maul/src/main/jniLibs/
+android/sdk/maul/src/main/kotlin/uniffi/

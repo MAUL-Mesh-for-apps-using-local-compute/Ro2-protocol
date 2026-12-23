@@ -20,6 +20,22 @@ from .maul_ffi import DeviceKind, MaulError, ReplyDelta
 
 __all__ = ["Client", "MaulError", "ReplyDelta"]
 
+# The two generated types, documented here with examples.
+MaulError.__doc__ = """Why a call failed. Each subclass says what to do.
+
+Example::
+
+    try:
+        await client.pair(link)
+    except MaulError.Unreachable as error:
+        print("Is the hub running, and on this network?", error)
+"""
+ReplyDelta.__doc__ = """One piece of a reply: ``content``, ``reasoning`` or
+``tool_calls_json``, each of which may be ``None``.
+
+Example: ``print(delta.content or "", end="")``
+"""
+
 _KINDS = {"Darwin": DeviceKind.MACOS, "Windows": DeviceKind.WINDOWS}
 
 
