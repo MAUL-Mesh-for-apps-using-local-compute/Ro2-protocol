@@ -19,5 +19,16 @@ Config file, every field optional:
 ```
 
 Also `home` and `llama_server`. On Linux, see
-[`install/maul-hubd.service`](install/maul-hubd.service). **A Windows service
-installer is not built yet.**
+[`install/maul-hubd.service`](install/maul-hubd.service).
+
+On Windows, from an Administrator PowerShell in the repository:
+
+```powershell
+cargo build --release -p maul-hubd
+.\hubd\install\windows.ps1 -Binary .\target\release\maul-hubd.exe
+```
+
+The service runs as LocalService with its data and config in
+`%ProgramData%\maul`; a model or `llama_server` you name there must be
+readable by LocalService. The installer allows inbound connections on private
+and domain networks. Remove it with `windows.ps1 -Uninstall`.

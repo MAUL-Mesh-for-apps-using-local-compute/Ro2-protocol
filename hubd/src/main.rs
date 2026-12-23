@@ -4,11 +4,16 @@
 //!
 //! ```text
 //! maul-hubd /etc/maul/hubd.json
+//! maul-hubd --service C:\ProgramData\maul\hubd.json   (Windows service manager only)
 //! ```
 
+#[cfg(windows)]
+mod service;
 mod web;
 
+use std::future::Future;
 use std::path::PathBuf;
+use std::time::Duration;
 
 use maul::hub::{cmd_hub_start, Reach};
 use maul::store::Store;
@@ -33,10 +38,29 @@ struct Config {
 }
 
 fn main() -> anyhow::Result<()> {
-    let config: Config = match std::env::args_os().nth(1) {
-        Some(path) => serde_json::from_slice(&std::fs::read(&path)?)?,
+    let mut args = std::env::args_os().skip(1);
+    let first = args.next();
+    if first.as_deref() == Some(std::ffi::OsStr::new("--service")) {
+        #[cfg(windows)]
+        return service::run(args.next().map(PathBuf::from));
+        #[cfg(not(windows))]
+        anyhow::bail!("--service is for the Windows service manager");
+    }
+    serve(
+        load_config(first.map(PathBuf::from))?,
+        std::future::pending(),
+    )
+}
+
+fn load_config(path: Option<PathBuf>) -> anyhow::Result<Config> {
+    Ok(match path {
+        Some(path) => serde_json::from_slice(&std::fs::read(path)?)?,
         None => Config::default(),
-    };
+    })
+}
+
+/// Runs the hub until it fails or `stop` completes.
+fn serve(config: Config, stop: impl Future<Output = ()>) -> anyhow::Result<()> {
     let store = Store::open(config.home);
     let name = config.name.unwrap_or_else(|| "My Hub".to_string());
     let platform = if cfg!(windows) {
@@ -51,7 +75,7 @@ fn main() -> anyhow::Result<()> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()?;
-    runtime.block_on(async {
+    let hub = async {
         let approve = web::start(&store, config.web_port).await?;
         let reach = Reach {
             relay: config.relay,
@@ -67,5 +91,14 @@ fn main() -> anyhow::Result<()> {
             reach,
         )
         .await
-    })
+    };
+    let result = runtime.block_on(async {
+        tokio::select! {
+            result = hub => result,
+            () = stop => Ok(()),
+        }
+    });
+    // Dropping the hub's tasks also stops llama-server.
+    runtime.shutdown_timeout(Duration::from_secs(10));
+    result
 }

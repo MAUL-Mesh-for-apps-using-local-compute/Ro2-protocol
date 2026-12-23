@@ -179,3 +179,22 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Test the CLI and daemon against a real hub
         run: cargo test -p maul -p maul-hubd
+      - name: Install, start, stop and remove the Windows service
+        shell: pwsh
+        run: |
+          cargo build -p maul-hubd
+          ./hubd/install/windows.ps1 -Binary ./target/debug/maul-hubd.exe
+          $url = "$env:ProgramData\maul\web-url"
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $url); $i++) { Start-Sleep 1 }
+          if (-not (Test-Path $url)) { Get-Content "$env:ProgramData\maul\service-error.log"; throw 'no web address' }
+          $page = Invoke-WebRequest (Get-Content $url -Raw).Trim() -UseBasicParsing
+          if ($page.StatusCode -ne 200) { throw "web page returned $($page.StatusCode)" }
+          if ((Get-Service maul-hubd).Status -ne 'Running') { throw 'not running' }
+          $account = (Get-CimInstance Win32_Service -Filter "Name='maul-hubd'").StartName
+          if ($account -ne 'NT AUTHORITY\LocalService') { throw "runs as $account" }
+          $acl = (Get-Acl "$env:ProgramData\maul").Access.IdentityReference.Value
+          if ($acl -contains 'BUILTIN\Users') { throw 'data folder is readable by Users' }
+          Stop-Service maul-hubd
+          if ((Get-Service maul-hubd).Status -ne 'Stopped') { throw 'did not stop' }
+          ./hubd/install/windows.ps1 -Uninstall
+          if (Get-Service maul-hubd -ErrorAction SilentlyContinue) { throw 'still installed' }
