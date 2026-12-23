@@ -1,10 +1,8 @@
-//! Apprentice runtime: placement execution and fallback.
-//!
-//! Placeholder crate scaffolded at gate G0.1; implemented starting at its
-//! owning gate in `GATES.md`.
+//! Apprentice runtime: placement execution and fallback, per
+//! `ARCHITECTURE.md` §6 ("Execution") and `GATES.md`'s G1.7.
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_compiles() {}
-}
+pub mod error;
+pub mod execute;
+
+pub use error::ClientError;
+pub use execute::{execute, AttemptOutcome, AttemptRecord, ExecutionTrace, Success, Transport};

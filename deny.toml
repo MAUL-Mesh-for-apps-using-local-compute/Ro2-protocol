@@ -3,6 +3,26 @@
 
 [graph]
 all-features = true
+# This repo's actual build targets, per ARCHITECTURE.md §2/§12: macOS/Linux/
+# Windows for the reference hub and CLI, plus iOS and Android for the thin
+# client SDKs via UniFFI. Never wasm32 — restricting to these targets keeps
+# wasm-only transitive dependencies (e.g. iroh-relay's `ws_stream_wasm`
+# fallback, gated on `cfg(target_family = "wasm")`) out of the licence graph
+# cargo-deny actually evaluates, instead of flagging dependencies this repo
+# never compiles.
+targets = [
+  "x86_64-apple-darwin",
+  "aarch64-apple-darwin",
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-pc-windows-msvc",
+  "aarch64-apple-ios",
+  "x86_64-apple-ios",
+  "aarch64-linux-android",
+  "armv7-linux-androideabi",
+  "x86_64-linux-android",
+  "i686-linux-android",
+]
 
 [advisories]
 version = 2
@@ -19,6 +39,7 @@ allow = [
   "ISC",
   "Zlib",
   "Unicode-3.0",
+  "CDLA-Permissive-2.0", # see docs/decisions/0007-allow-cdla-permissive-license.md
 ]
 confidence-threshold = 0.8
 

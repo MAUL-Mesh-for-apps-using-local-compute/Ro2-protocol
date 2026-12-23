@@ -1,10 +1,6 @@
-//! Quota and rate-limit accounting.
-//!
-//! Placeholder crate scaffolded at gate G0.1; implemented starting at its
-//! owning gate in `GATES.md`.
+//! Quota and rate-limit accounting, per `ARCHITECTURE.md` §7 and
+//! `PROTOCOL.md` §5's `rate_per_min`/`daily_seconds` pass facts.
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_compiles() {}
-}
+pub mod tracker;
+
+pub use tracker::{QuotaDecision, QuotaTracker};
