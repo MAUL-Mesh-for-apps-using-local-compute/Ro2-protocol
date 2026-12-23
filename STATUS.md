@@ -24,7 +24,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G2.6 | Local OpenAI-compatible endpoint | AUTO | PASSED | 2026-12-23 | Added by ADR 0013 |
 | G2.5 | Two-machine test | DEVICE | TODO | | Needs relay support and a second machine; SDK work may proceed (ADR 0010) |
 | G3.1 | Swift package (MAULClient) | AUTO | IN_PROGRESS | 2026-12-23 | |
-| G3.2 | Kotlin core library | AUTO | IN_PROGRESS | 2026-12-24 | Built and tested in CI only |
+| G3.2 | Kotlin core library | AUTO | IN_PROGRESS | 2026-12-24 | Acceptance checks pass in CI; quick start and doc examples left |
 | G3.3 | Discovery parity | AUTO + DEVICE | TODO | | |
 | G3.4 | JS/TS client | AUTO | IN_PROGRESS | 2026-12-23 | Mesh access from Node not built |
 | G3.5 | Python client | AUTO | PASS_WITH_NOTE | 2026-12-24 | Examples run in CI; PyPI publishing is part of G7.4 |
@@ -75,3 +75,5 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 **2026-12-23** — Gate passed: G2.4 (Granite 4.1 3B, 20/20 tool-calling prompts). Gates blocked: none. Also: the pairing link now carries home-network addresses, the llama CI job runs on Linux, and PR #6 was merged while the macOS jobs for its last commits were still queued (the Linux jobs passed; the CLI tests passed on macOS locally). G3.1 started under ADR 0010. Known gaps: no relay support yet (G2.5), and no gate builds the hub's local OpenAI-compatible endpoint from `ARCHITECTURE.md` §7, which G3.4 and G3.6 need. Maintainer: nothing needed now.
 
 **2026-12-24** — Gates passed: G2.6 (local OpenAI-compatible endpoint). Gates blocked: none. In progress: G3.1 (Swift; sample app by URL needs a published artifact), G3.4 (JS), G3.5 (Python), G5.2 (repo polish). PR #8 was merged after its two macOS jobs could not get a hosted runner; the six other checks passed. Maintainer: see the G5.2 item in `HUMAN_TASKS.md`.
+
+**2026-12-24 (later)** — Gates passed: G3.5 with note. Gates blocked: none. G3.2's acceptance checks pass in CI (PR #10, merged with the two macOS jobs still queued; it changes no Swift or macOS code). Maintainer: the G5.2 item in `HUMAN_TASKS.md`.
