@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 use maul_proto::Platform;
 
+use maul::discovery;
 use maul::store::Store;
 use maul::{chat, conformance, devices, hub, identity, paired, pairing, presence, route, serve};
 
@@ -51,6 +52,11 @@ enum Command {
         /// Exit when stdin closes, for use as a child process.
         #[arg(long)]
         until_stdin_closes: bool,
+    },
+    /// Lists hubs announcing themselves on this network.
+    Discover {
+        #[arg(long, default_value_t = 3)]
+        seconds: u64,
     },
     /// Sends one message to the paired hub and streams the reply.
     Chat {
@@ -104,6 +110,9 @@ enum HubAction {
         /// Turn direct paths off, to test the relayed route.
         #[arg(long, requires = "relay")]
         relay_only: bool,
+        /// Do not announce the hub on the local network.
+        #[arg(long)]
+        no_advertise: bool,
         /// Approve pairing requests without asking.
         #[arg(long)]
         yes: bool,
@@ -154,6 +163,7 @@ fn main() -> anyhow::Result<()> {
                     http_port,
                     relay,
                     relay_only,
+                    no_advertise,
                 },
         } => runtime.block_on(hub::cmd_hub_start(
             &store,
@@ -162,7 +172,11 @@ fn main() -> anyhow::Result<()> {
             llama_server,
             hub::terminal_approver(yes),
             http_port,
-            hub::Reach { relay, relay_only },
+            hub::Reach {
+                relay,
+                relay_only,
+                advertise: !no_advertise,
+            },
         )),
         Command::Hub {
             action: HubAction::Devices,
@@ -176,6 +190,7 @@ fn main() -> anyhow::Result<()> {
             http_port,
             until_stdin_closes,
         } => runtime.block_on(serve::cmd_serve(&store, http_port, until_stdin_closes)),
+        Command::Discover { seconds } => discovery::cmd_discover(seconds),
         Command::Chat { message } => runtime.block_on(chat::cmd_chat(&store, message)),
         Command::Presence { seconds } => runtime.block_on(presence::cmd_presence(&store, seconds)),
         Command::Route {

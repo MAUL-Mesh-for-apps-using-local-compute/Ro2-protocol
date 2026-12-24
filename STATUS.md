@@ -25,7 +25,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G2.5 | Two-machine test | DEVICE | WAITING_HUMAN | 2026-12-24 | Script and relay support ready; needs a second machine |
 | G3.1 | Swift package (MAULClient) | AUTO | IN_PROGRESS | 2026-12-23 | |
 | G3.2 | Kotlin core library | AUTO | PASS_WITH_NOTE | 2026-12-24 | Not run on a device; no published AAR |
-| G3.3 | Discovery parity | AUTO + DEVICE | TODO | | |
+| G3.3 | Discovery parity | AUTO + DEVICE | IN_PROGRESS | 2026-12-24 | Router vectors in SDKs and phone check left |
 | G3.4 | JS/TS client | AUTO | PASS_WITH_NOTE | 2026-12-24 | Not on npm; publishing is part of G7.4 |
 | G3.5 | Python client | AUTO | PASS_WITH_NOTE | 2026-12-24 | Examples run in CI; PyPI publishing is part of G7.4 |
 | G3.6 | MCP and IDE recipes | AUTO | WAITING_HUMAN | 2026-12-24 | Script recipe tested; no editor tried |

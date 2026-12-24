@@ -25,7 +25,7 @@ jobs:
       - name: Run
         env:
           LIMIT: ${{ inputs.limit }}
-        run: scripts/bench-hub.sh "$RUNNER_TEMP"/models/*.gguf "$LIMIT"
+        run: scripts/bench-hub.sh "$RUNNER_TEMP"/models/*.gguf "$LIMIT" hub_only
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -83,6 +83,9 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `scripts/js-test.sh` (tests only, not shipped) | `typescript` (npm) | 5.9.3 | Apache-2.0 | Type-checks the published declarations | G3.4 |
 | `bench` | `reqwest`, `tokio`, `serde_json`, `anyhow` (all already in the graph) | as locked | MIT / MIT OR Apache-2.0 | Benchmark harness | G6.1 |
 | `scripts/fetch-bfcl.sh` (downloaded, not committed) | `gorilla-llm/Berkeley-Function-Calling-Leaderboard` dataset | Apache-2.0 | Tool-calling benchmark cases, pinned revision and SHA-256 | G6.1 |
+| `cli` | `mdns-sd` (no default features) | 0.23.1 | Apache-2.0 OR MIT | Announces and finds hubs on the local network | G3.3 |
+| `android/sdk` (tests only) | `org.jetbrains.kotlinx:kotlinx-serialization-json` | 1.9.0 | Apache-2.0 | Reads the shared router vectors | G3.3 |
+| `maul-ffi` | `maul-router` (path) | 0.1.0 | MIT | Router vectors from Swift and Kotlin | G3.3 |
 | Android build tools, not shipped | Android Gradle Plugin 9.5.3, `cargo-ndk` 4.1.2 | as listed | Apache-2.0; MIT OR Apache-2.0 | Build the AAR and native libraries | G3.2 |
 
 ## Non-Rust tooling dependencies

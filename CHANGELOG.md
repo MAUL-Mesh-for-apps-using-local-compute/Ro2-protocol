@@ -11,6 +11,8 @@ Nothing has been released.
 - First Swift, Kotlin, Python and JavaScript client libraries.
 - `maul serve`: the local endpoint on a paired device, used by Node to reach
   a hub over the mesh.
+- Hubs announce themselves on the local network; `maul discover`, and
+  nearby-hub lists in the Swift and Kotlin libraries.
 - `maul-hubd`, a background hub with a loopback web page; systemd unit and
   Windows service installer.
 

@@ -17,6 +17,7 @@ path = "src/main.rs"
 anyhow = "1.0.100"
 axum = { version = "0.8.9", default-features = false, features = ["tokio", "http1", "json"] }
 futures-util = "0.3"
+mdns-sd = { version = "0.23.1", default-features = false }
 maul-client = { version = "0.1.0", path = "../core/maul-client" }
 maul-hub = { version = "0.1.0", path = "../core/maul-hub" }
 maul-identity = { version = "0.1.0", path = "../core/maul-identity" }

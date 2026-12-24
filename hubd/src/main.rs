@@ -31,6 +31,8 @@ struct Config {
     model: Option<PathBuf>,
     llama_server: Option<PathBuf>,
     relay: Option<String>,
+    /// Announce the hub on the local network (default true).
+    advertise: Option<bool>,
     /// The local OpenAI-compatible API, off unless set.
     http_port: Option<u16>,
     /// The web page's port; 0 picks one.
@@ -80,6 +82,7 @@ fn serve(config: Config, stop: impl Future<Output = ()>) -> anyhow::Result<()> {
         let reach = Reach {
             relay: config.relay,
             relay_only: false,
+            advertise: config.advertise.unwrap_or(true),
         };
         cmd_hub_start(
             &store,

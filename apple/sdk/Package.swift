@@ -25,6 +25,6 @@ let package = Package(
         ),
         .target(name: "MAULClient", dependencies: ["MAULCore"]),
         .target(name: "MAULTesting", dependencies: ["MAULClient"]),
-        .testTarget(name: "MAULClientTests", dependencies: ["MAULClient", "MAULTesting"]),
+        .testTarget(name: "MAULClientTests", dependencies: ["MAULClient", "MAULTesting", "MAULCore"]),
     ]
 )

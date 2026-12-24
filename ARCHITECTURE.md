@@ -93,7 +93,7 @@ this repo neither bundles nor requires one.
 4. **Data locality:** `data_locality = phone` puts `OnDevice` first.
 5. **Step kind:**
    - `classify`, `extract`, `tool_choice`, `verify`, `rewrite` under 1,000 prompt tokens → `OnDevice`, then hubs.
-   - `plan`, `write`, `summarize`, `reason`, or prompt over 6,000 tokens → hubs (largest suitable model first), then clouds.
+   - `plan`, `write`, `summarize`, `reason`, or prompt over 6,000 tokens → hubs (largest suitable model first), then an on-device target if the step fits it, then clouds.
    - `other` → hubs, then on-device, then clouds.
 6. **Hub ordering:** same network > direct remote > relayed; on power > battery; lower queue; larger model; lower recent p50 latency.
 7. **Terminal:** cloud if allowed, else `Unavailable`.

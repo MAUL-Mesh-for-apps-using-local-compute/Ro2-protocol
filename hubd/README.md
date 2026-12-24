@@ -18,7 +18,8 @@ Config file, every field optional:
   "relay": null, "web_port": 8766 }
 ```
 
-Also `home` and `llama_server`. On Linux, see
+Also `home`, `llama_server` and `advertise` (false stops the hub announcing
+itself on the local network). On Linux, see
 [`install/maul-hubd.service`](install/maul-hubd.service).
 
 On Windows, from an Administrator PowerShell in the repository:
