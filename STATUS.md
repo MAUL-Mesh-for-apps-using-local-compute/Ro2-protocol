@@ -23,7 +23,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G2.4 | Reference model config | AUTO | PASSED | 2026-12-23 | One model (ADR 0009); PR #6 |
 | G2.6 | Local OpenAI-compatible endpoint | AUTO | PASSED | 2026-12-23 | Added by ADR 0013 |
 | G2.5 | Two-machine test | DEVICE | WAITING_HUMAN | 2026-12-24 | Script and relay support ready; needs a second machine |
-| G3.1 | Swift package (MAULClient) | AUTO | IN_PROGRESS | 2026-12-23 | |
+| G3.1 | Swift package (MAULClient) | AUTO | WAITING_HUMAN | 2026-12-24 | Adding by URL needs a published artifact (G7.4) |
 | G3.2 | Kotlin core library | AUTO | PASS_WITH_NOTE | 2026-12-24 | Not run on a device; no published AAR |
 | G3.3 | Discovery parity | AUTO + DEVICE | WAITING_HUMAN | 2026-12-24 | Phone check left; no iOS sample app |
 | G3.4 | JS/TS client | AUTO | PASS_WITH_NOTE | 2026-12-24 | Not on npm; publishing is part of G7.4 |
@@ -35,13 +35,13 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G4.4 | Router v2 — escalation | AUTO | WAITING_HUMAN | 2026-12-24 | Verifier built; proof needs the G6.1 fallback |
 | G5.1 | Protocol docs and site | AUTO | PASS_WITH_NOTE | 2026-12-24 | Markdown on GitHub; no published website |
 | G5.2 | Repo polish | AUTO | WAITING_HUMAN | 2026-12-24 | Private vulnerability reporting is off (HUMAN_TASKS.md) |
-| G5.3 | Public repository launch | HUMAN | TODO | | |
+| G5.3 | Public repository launch | HUMAN | WAITING_HUMAN | 2026-12-24 | After G2.5 |
 | G6.1 | Benchmark harness | AUTO | WAITING_HUMAN | 2026-12-24 | Harness works; needs a fallback endpoint |
-| G6.2 | Benchmark on real hardware | DEVICE | TODO | | |
+| G6.2 | Benchmark on real hardware | DEVICE | WAITING_HUMAN | 2026-12-24 | Needs a 16 GB+ machine |
 | G7.1 | Security review | AUTO + HUMAN | PASS_WITH_NOTE | 2026-12-24 | Not independently reviewed; several §11 controls marked not yet (ADR 0019) |
-| G7.2 | Reliability | AUTO | WAITING_HUMAN | 2026-12-24 | Failure test 99.8% (ADR 0018); 72 h soak not run |
+| G7.2 | Reliability | AUTO | WAITING_HUMAN | 2026-12-24 | Failure test 99.8% (ADR 0018); soak failed on memory growth under nonstop use |
 | G7.3 | Performance | AUTO + DEVICE | WAITING_HUMAN | 2026-12-24 | Hub target met; phone measurement left |
-| G7.4 | Package releases 1.0 | HUMAN + AUTO | TODO | | |
+| G7.4 | Package releases 1.0 | HUMAN + AUTO | WAITING_HUMAN | 2026-12-24 | Registry accounts; after G2.5 |
 
 ## Session log
 <!-- The agent appends: date · gates passed · gates blocked · next human actions -->
@@ -79,3 +79,6 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 **2026-12-24 (later)** — Gates passed: G3.5 with note. Gates blocked: none. G3.2's acceptance checks pass in CI (PR #10, merged with the two macOS jobs still queued; it changes no Swift or macOS code). Maintainer: the G5.2 item in `HUMAN_TASKS.md`.
 
 **2026-12-24 (end of session)** — Gates passed: G4.1; G3.4 with note. 22 of 36 passed. 24 h fuzzing clean. Benchmark `hub_only` 88.0% (264/300). Gates blocked: G7.2. Maintainer: `HUMAN_TASKS.md` (G2.5, G3.6, G4.2, G5.2, G6.1, G7.3) and the G7.1 and G7.2 decisions.
+
+**2026-12-24 (final)** — No gate is left for the agent to work on alone. The 5-hour soak (run 51502571504) failed: hub memory grew 10% after 3,070 nonstop requests; cause and options in `docs/progress/G7.2.md`. Gates blocked: none. Maintainer: `HUMAN_TASKS.md`.
+
