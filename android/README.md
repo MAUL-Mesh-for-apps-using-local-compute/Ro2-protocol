@@ -43,6 +43,9 @@ try {
 }
 ```
 
+`nearbyHubs(context)` is a `Flow` of the hubs announcing themselves on the
+network. Listening does not pair or connect.
+
 The app only connects to the hub in the pairing link (and its relay, if it
 names one). Keys are encrypted with the Android Keystore. A working app is in
 [`sdk/sample`](sdk/sample). Not yet tried on a physical phone.

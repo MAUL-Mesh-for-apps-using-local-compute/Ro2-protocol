@@ -1,0 +1,19 @@
+name: Soak (G7.2)
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: Hours, at most 5
+        default: "5"
+
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - env:
+          HOURS: ${{ inputs.hours }}
+        run: scripts/soak.sh "$HOURS"

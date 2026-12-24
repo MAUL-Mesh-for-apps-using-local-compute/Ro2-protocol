@@ -143,20 +143,20 @@ A full product built on Rule of Two will likely add things this repo deliberatel
 
 **Trust boundaries:** device ↔ device (mutually authenticated by certificates and passes), device ↔ any relay/sync layer an application adds (trusted for availability only, never confidentiality), app ↔ SDK (app trusted by user consent).
 
-**Threats and controls:**
+**Threats and controls:** (**Not yet** marks what the reference implementation does not do; see ADR 0019.)
 
 | Threat | Control |
 | --- | --- |
 | Eavesdropping or relay snooping | iroh end-to-end encryption between node keys; a relay sees only ciphertext |
-| Impersonating a device | Node key must match a certificate signed by a trusted owner root; hardware-backed device keys where available |
-| Stolen device | Revocation from any other reachable device; passes expire; device key needs device unlock |
-| Malicious app on a paired device | App passes per bundle/package ID, per-app quotas, user consent, visible usage |
-| Guest abusing a hub | Guest passes: model allow-list, rate and daily limits, no tools, isolated scheduler lane, one-tap revoke |
-| Prompt injection via tool output | SDKs mark tool outputs as untrusted; docs and helpers for confirmation of high-risk actions |
+| Impersonating a device | Node key must match a certificate signed by a trusted owner root; hardware-backed device keys where available. **Not yet:** the reference CLI and SDKs hold software keys |
+| Stolen device | Revocation from any other reachable device; passes expire; device key needs device unlock. **Not yet:** only the hub can revoke, and unlock is not enforced |
+| Malicious app on a paired device | App passes per bundle/package ID, per-app quotas, user consent, visible usage. **Not yet** |
+| Guest abusing a hub | Guest passes: model allow-list, rate and daily limits, no tools, isolated scheduler lane, one-tap revoke. **Not yet:** the hub library enforces guest limits, but there is no way to invite a guest |
+| Prompt injection via tool output | SDKs mark tool outputs as untrusted; docs and helpers for confirmation of high-risk actions. **Not yet** |
 | A compromised sync/relay layer (if a deployment adds one) | Must never be able to read prompts or pass contents, and must never be able to mint passes (no owner root keys) — it can only deny service |
 | Malicious model files | Checksummed model config; models run in llama.cpp/MLX without code execution; no pickle formats |
 | Local network attackers | No plaintext LAN service; backends on loopback only |
-| Supply chain | Locked dependencies, `cargo audit`, `cargo deny`, signed releases, reproducible builds where practical |
+| Supply chain | Locked dependencies, `cargo audit`, `cargo deny`, signed releases, reproducible builds where practical. **Not yet:** nothing has been released |
 
 **Privacy:** no content logging anywhere in the reference implementation by default; any telemetry an application layers on top must be opt-in and documented.
 

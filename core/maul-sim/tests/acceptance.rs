@@ -34,6 +34,7 @@ fn infer_request(index: u32) -> Message {
 /// (each running a `ScriptedBackend`), returning the full delivery trace.
 fn run_scenario() -> (Vec<Delivery>, maul_sim::NetworkStats) {
     let config = NetworkConfig {
+        resend_ticks: None,
         loss_rate: 0.05,
         latency_ticks: (1, 5),
     };
