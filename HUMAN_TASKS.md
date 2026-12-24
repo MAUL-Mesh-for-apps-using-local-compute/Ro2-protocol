@@ -26,8 +26,10 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 <!-- The agent writes current asks here with exact steps -->
 
 - **G7.2 (not ready for you yet):** the 72-hour `scripts/soak.sh 72` run would
-  fail today on memory growth (`docs/progress/G7.2.md`). That gets fixed
-  first.
+  fail today on memory growth from a client that starts a new process per
+  request (`docs/progress/G7.2.md`). Fixed for apps that stay running; the
+  rest needs a change in `iroh`. Tell the agent if you want an issue drafted
+  for you to post.
 
 - **G3.6 (try one editor, 10 minutes):** run
   `cargo run -p maul -- init` once, then
@@ -37,19 +39,34 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
   agent which app, and whether it worked.
 
 - **G2.5 (two-machine test, about 20 minutes):** shows it works between two
-  real computers. You need a second Mac or Linux machine with Rust and this
-  repository, on the same Wi-Fi.
-  1. **Direct.** On machine A run `scripts/two-machine-test.sh hub`. Copy the
-     `maul pair '...'` link it prints.
-  2. On machine B run `scripts/two-machine-test.sh client '<link>'`.
-  3. On A, answer `y` to "Allow ...?". B should end with `RESULT: PASS (direct)`.
-  4. **Relay.** Stop the hub (Ctrl-C). On machine A, in another terminal, run
-     `cargo install iroh-relay --features server` once, then `iroh-relay --dev`
-     (listens on port 3340, unencrypted HTTP, for testing only).
-  5. On A run `scripts/two-machine-test.sh hub http://<A's IP address>:3340`,
-     then repeat steps 2 and 3 with the new link. B should end with
-     `RESULT: PASS (relay)`.
-  6. Paste both `RESULT` lines, or any error, back to the agent.
+  real computers. Neither needs Rust.
+  1. On both machines, get the programs: GitHub → **Actions** → **Hub
+     binaries** → **Run workflow**; when it finishes, download
+     `maul-aarch64-apple-darwin` (Apple silicon), `maul-x86_64-apple-darwin`
+     (Intel Mac) or `maul-x86_64-unknown-linux-gnu`. In Terminal:
+     `unzip` the download, `tar -xzf maul-*.tar.gz`, and on a Mac
+     `xattr -dr com.apple.quarantine maul-*/` (the programs are not signed).
+     Your friend needs a GitHub account to download, or send them the file.
+  2. **Direct (both on the same Wi-Fi).** On machine A run
+     `maul-*/two-machine-test.sh hub` and copy the `maul pair '...'` link.
+  3. On machine B run `maul-*/two-machine-test.sh client '<link>'`, then
+     answer `y` on A. B should end with `RESULT: PASS (direct)`.
+  4. **Relay.** On machine A, once: `cargo install iroh-relay --features server`
+     (this step does need Rust), then `iroh-relay --dev` (port 3340,
+     unencrypted, for testing only). Then
+     `maul-*/two-machine-test.sh hub http://<A's IP address>:3340` and repeat
+     step 3 with the new link, for `RESULT: PASS (relay)`.
+  5. Paste both `RESULT` lines, or any error, back to the agent.
+
+  **If your friend is in another city:** the direct test needs one network, so
+  it has to wait until two machines are together (or you choose a VPN that
+  puts them on one; that route is untested). The relay test would need a relay
+  both can reach, which means running one on a public server. Ask the agent
+  before doing either.
+
+- **Before any public binary download:** `THIRD-PARTY-NOTICES.txt` lists the
+  licence name only for the few dozen crates that ship no licence text. Decide
+  whether that is enough, or ask the agent to fill in the texts.
 
 - **G5.2 (before launch, 2 minutes):** `SECURITY.md` tells people to report
   privately, but that is switched off.
@@ -57,11 +74,6 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
   2. Next to **Private vulnerability reporting**, click **Enable**.
   3. Optional: **Issues** → **Labels** → **New label** → `good first issue`,
      if it is not already there.
-
-- **G1.1 (passed, non-blocking):** a new nightly GitHub Actions workflow, `.github/workflows/fuzz-nightly.yml`, fuzzes `maul-proto`'s frame decoder for 10 minutes every night at 07:00 UTC. This sandbox has no way to see this repo's Actions runs, so once it's merged:
-  1. Go to the repo's **Actions** tab → **Fuzz (nightly)** workflow.
-  2. Either wait for the first scheduled run, or click **Run workflow** to trigger it immediately (it's also listed under `workflow_dispatch`).
-  3. Confirm it goes green (no crash found in `cargo fuzz run frame_decode -- -max_total_time=600`). If it fails, the job uploads `fuzz/artifacts/` as a build artifact — download and paste the crashing input into a new issue or straight into the next session.
 
 ## G6.1 benchmark: a fallback endpoint (costs money)
 
@@ -103,8 +115,10 @@ GPU also works, but costs money.
 Why: discovery has to be seen on a real device. Needs an Android phone on the
 same Wi-Fi as your laptop.
 
-1. Build and install the sample app (`android/README.md`, then
-   `gradle -p android/sdk :sample:installDebug` with the phone plugged in).
+1. Get the sample app without building it: on GitHub open **Actions** → the
+   newest **CI** run on `main` → **Artifacts** → `maul-sample-apk`. Unzip it,
+   send `sample-debug.apk` to the phone, open it, and allow installing from
+   that source. It is a debug build for testing only.
 2. On the laptop: `cargo run -p maul -- init`, then
    `cargo run -p maul -- hub start`.
 3. Open the app. Tell me how many seconds until "Nearby hubs" shows the hub

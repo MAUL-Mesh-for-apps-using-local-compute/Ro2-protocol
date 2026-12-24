@@ -21,6 +21,8 @@ Nothing has been released.
 - Fixed: a reply silent for 30 s (a long prompt on a small machine) was cut off
   and reported as a success; a broken stream is now an error; too long a prompt
   returns `context_too_long`; debug builds no longer panic on `--model`.
+- A workflow that builds hub archives for macOS, Linux and Windows, and CI
+  keeps the Android sample APK. Nothing is published.
 - `maul-hubd`, a background hub with a loopback web page; systemd unit and
   Windows service installer.
 

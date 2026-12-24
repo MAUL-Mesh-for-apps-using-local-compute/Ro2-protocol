@@ -8,11 +8,20 @@
 # Both use a fresh temporary identity and the echo backend.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
-cargo build -q -p maul
+here=$(cd "$(dirname "$0")" && pwd)
+if [ -x "$here/maul" ]; then
+  # Downloaded with the binaries: nothing to build.
+  binary=$here/maul
+  commit=$(cat "$here/COMMIT")
+else
+  cd "$here/.."
+  cargo build -q -p maul
+  binary=$PWD/target/debug/maul
+  commit=$(git rev-parse --short HEAD)
+fi
 home=$(mktemp -d)
 trap 'rm -rf "$home"' EXIT
-maul=(target/debug/maul --home "$home")
+maul=("$binary" --home "$home")
 "${maul[@]}" init --name "two-machine $1" >/dev/null
 
 case "${1:-}" in
@@ -32,7 +41,7 @@ case "${1:-}" in
     "${maul[@]}" conformance
     [ "$reply" = "echo: two machines" ]
     case "$link" in *"&r="*) route=relay ;; *) route=direct ;; esac
-    echo "RESULT: PASS ($route) $(uname -sm), commit $(git rev-parse --short HEAD), $(date -u +%F)"
+    echo "RESULT: PASS ($route) $(uname -sm), commit $commit, $(date -u +%F)"
     ;;
   *)
     echo "usage: two-machine-test.sh hub [relay-url] | client '<link>'" >&2

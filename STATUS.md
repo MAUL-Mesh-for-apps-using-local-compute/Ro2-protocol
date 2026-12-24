@@ -83,3 +83,5 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 **2026-12-24 (final)** — No gate is left for the agent to work on alone. The 5-hour soak (run 51502571504) failed: hub memory grew 10% after 3,070 nonstop requests; cause and options in `docs/progress/G7.2.md`. Gates blocked: none. Maintainer: `HUMAN_TASKS.md`.
 
 Later the same day: long-running clients now reuse one port, which stops the growth for them (`docs/progress/G7.2.md`).
+
+**2026-12-24 (model serving)** — Running a real model on the 8 GB laptop found bugs, now fixed: a reply silent for 30 s was cut off and reported as success, a broken stream was reported as success, `maul hub start --model` panicked in debug builds, and the advertised context was not guaranteed (ADR 0021, `docs/research/llama-server-limits.md`). The hub reports the real model name. Added hub archives and the Android sample APK as workflow artifacts. Gates passed or blocked: no change. Maintainer: `HUMAN_TASKS.md` (G2.5 no longer needs Rust on the client machine).

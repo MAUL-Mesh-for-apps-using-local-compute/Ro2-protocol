@@ -1,0 +1,51 @@
+# Builds hub downloads for trying on machines without Rust. Publishes nothing:
+# the archives stay with the workflow run for 14 days.
+name: Hub binaries
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/binaries.yml, scripts/third-party-notices.py]
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked --target ${{ matrix.target }} -p maul -p maul-hubd
+      - name: Pack
+        shell: bash
+        run: |
+          name=maul-${{ matrix.target }}
+          mkdir "$name"
+          bin=target/${{ matrix.target }}/release
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp "$bin/maul.exe" "$bin/maul-hubd.exe" hubd/install/windows.ps1 "$name/"
+          else
+            cp "$bin/maul" "$bin/maul-hubd" scripts/two-machine-test.sh "$name/"
+          fi
+          if [ "$RUNNER_OS" = Linux ]; then cp hubd/install/maul-hubd.service "$name/"; fi
+          cp LICENSE hubd/README.md "$name/"
+          git rev-parse --short HEAD > "$name/COMMIT"
+          python -I scripts/third-party-notices.py ${{ matrix.target }} > "$name/THIRD-PARTY-NOTICES.txt"
+          # An archive inside the upload keeps the programs executable.
+          tar -czf "$name.tar.gz" "$name"
+          if [ "$RUNNER_OS" != Windows ]; then "$name/maul" --help >/dev/null || [ "${{ matrix.target }}" = x86_64-apple-darwin ]; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maul-${{ matrix.target }}
+          path: maul-${{ matrix.target }}.tar.gz
+          retention-days: 14

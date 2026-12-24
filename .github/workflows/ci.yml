@@ -194,6 +194,16 @@ jobs:
         run: scripts/android-test.sh
       - name: Follow the quick start in a new project
         run: scripts/android-quickstart-test.sh
+      - name: Licence notices for the sample app
+        run: scripts/third-party-notices.py aarch64-linux-android x86_64-linux-android > THIRD-PARTY-NOTICES.txt
+      - name: Keep the sample app, to install on a phone by hand
+        uses: actions/upload-artifact@v4
+        with:
+          name: maul-sample-apk
+          path: |
+            android/sdk/sample/build/outputs/apk/debug/sample-debug.apk
+            THIRD-PARTY-NOTICES.txt
+          retention-days: 14
 
   windows:
     name: rust (windows-latest, CLI and daemon)
