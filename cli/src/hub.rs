@@ -41,7 +41,35 @@ use maul_client::rfc3339::{format_unix_secs, now_rfc3339, unix_now_secs};
 /// The one model this reference hub serves. Naming a catalog of real
 /// models is G2.4's job; this gate only needs one to exercise the
 /// backend adapter and the CLI end to end.
-pub(crate) const MODEL_ID: &str = "reference-model";
+const ECHO_MODEL_ID: &str = "reference-model";
+
+/// Which model to serve, and how much of this machine it may use.
+pub struct ModelOptions {
+    /// A GGUF file; without one the hub echoes.
+    pub path: Option<PathBuf>,
+    pub llama_server: Option<PathBuf>,
+    /// Context each request is guaranteed, in tokens.
+    pub context_tokens: u32,
+    /// Requests generated at once.
+    pub parallel: u32,
+}
+
+/// The name apps see: the model file's name without its extension.
+fn model_id(path: &std::path::Path) -> String {
+    let name: String = path
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .unwrap_or_default()
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || "._-".contains(*c))
+        .take(128)
+        .collect();
+    if name.is_empty() {
+        "local-model".to_string()
+    } else {
+        name
+    }
+}
 const ONE_YEAR_SECS: u64 = 365 * 24 * 60 * 60;
 
 /// A trivial backend used when `hub start` isn't given `--model`: echoes
@@ -105,6 +133,8 @@ struct HubCtx {
     store: Store,
     owner: OwnerRoot,
     hub_name: String,
+    model_id: String,
+    context_tokens: u32,
     scheduler: Arc<Scheduler<Box<dyn Backend>>>,
     pairing: PairingHost,
     approve: Approver,
@@ -123,8 +153,7 @@ pub struct Reach {
 pub async fn cmd_hub_start(
     store: &Store,
     hub_name: String,
-    model: Option<PathBuf>,
-    llama_server: Option<PathBuf>,
+    model: ModelOptions,
     approve: Approver,
     http_port: Option<u16>,
     reach: Reach,
@@ -161,18 +190,36 @@ pub async fn cmd_hub_start(
         None
     };
 
-    let backend: Box<dyn Backend> = match model {
+    let model_id = model
+        .path
+        .as_deref()
+        .map_or_else(|| ECHO_MODEL_ID.to_string(), model_id);
+    let context_tokens = model.context_tokens;
+    let backend: Box<dyn Backend> = match model.path {
         Some(model_path) => {
-            let llama = LlamaBackend::new(LlamaConfig {
-                binary_path: llama_server.unwrap_or_else(|| PathBuf::from("llama-server")),
-                model_path,
-                port: 8732,
-                startup_timeout: Duration::from_secs(60),
-            });
-            println!("Starting llama-server...");
-            if !llama.start() {
-                anyhow::bail!("llama-server did not become healthy in time");
-            }
+            // The backend uses a blocking HTTP client and waits for the
+            // model to load, neither of which belongs on an async worker.
+            let llama = tokio::task::block_in_place(|| {
+                let llama = LlamaBackend::new(LlamaConfig {
+                    binary_path: model
+                        .llama_server
+                        .unwrap_or_else(|| PathBuf::from("llama-server")),
+                    model_path,
+                    port: 0,
+                    context_tokens,
+                    parallel: model.parallel.max(1),
+                    // Large models take minutes to load from a slow disk.
+                    startup_timeout: Duration::from_secs(300),
+                });
+                println!("Starting llama-server...");
+                if !llama.start() {
+                    anyhow::bail!(
+                        "llama-server did not start. Run it by hand with the same model to see why \
+                         (a missing file, too little memory, or an old llama.cpp)."
+                    );
+                }
+                Ok(llama)
+            })?;
             Box::new(llama)
         }
         None => {
@@ -222,7 +269,7 @@ pub async fn cmd_hub_start(
         println!("Local API: {url} (token in {})", path.display());
         let api = crate::http::Api {
             scheduler: Arc::clone(&scheduler),
-            model: MODEL_ID,
+            model: model_id.as_str().into(),
             token: token.into(),
             rate_per_min: RATE_PER_MIN,
         };
@@ -238,6 +285,8 @@ pub async fn cmd_hub_start(
         store: Store::open(Some(store.dir().to_path_buf())),
         owner,
         hub_name,
+        model_id,
+        context_tokens,
         scheduler,
         pairing,
         approve,
@@ -331,7 +380,7 @@ fn authorize(session: &Session, ctx: &HubCtx) -> bool {
         now: &now,
         resource: &ctx.identity.device_id,
         operation: Operation::Infer,
-        model: MODEL_ID,
+        model: &ctx.model_id,
         connecting_id: &session.device_id,
         connecting_app_id: None,
     };
@@ -405,8 +454,8 @@ async fn handle_hello(
         },
         capabilities: ProtoCapabilities {
             models: vec![ModelInfo {
-                id: MODEL_ID.to_string(),
-                context: 8_192,
+                id: ctx.model_id.clone(),
+                context: ctx.context_tokens,
                 tools: false,
                 json_schema: false,
                 vision: false,
@@ -570,7 +619,7 @@ async fn handle_infer(
         .await;
     };
 
-    if infer.model != "auto" && infer.model != MODEL_ID {
+    if infer.model != "auto" && infer.model != ctx.model_id {
         return send_error(
             stream,
             ErrorCode::ForbiddenModel,
@@ -631,7 +680,7 @@ async fn handle_infer(
                                 stream.send(&Message::Done(Done {
                                     v: V1,
                                     request_id,
-                                    model: MODEL_ID.to_string(),
+                                    model: ctx.model_id.clone(),
                                     usage: Usage {
                                         prompt_tokens: u64::from(infer.step.est_prompt_tokens),
                                         completion_tokens: backend_tokens.max(completion_tokens),
@@ -690,7 +739,7 @@ async fn handle_presence(
     loop {
         let presence = Message::Presence(Presence {
             v: V1,
-            models_loaded: vec![MODEL_ID.to_string()],
+            models_loaded: vec![ctx.model_id.clone()],
             free_memory_mb: 0,
             queue_depth: ctx.scheduler.running(),
             on_power: true,

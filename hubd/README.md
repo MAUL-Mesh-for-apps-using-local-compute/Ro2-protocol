@@ -18,7 +18,8 @@ Config file, every field optional:
   "relay": null, "web_port": 8766 }
 ```
 
-Also `home`, `llama_server` and `advertise` (false stops the hub announcing
+Also `context` (tokens per request, default 8192), `parallel` (requests at
+once, default 1), `home`, `llama_server` and `advertise` (false stops the hub announcing
 itself on the local network). On Linux, see
 [`install/maul-hubd.service`](install/maul-hubd.service).
 

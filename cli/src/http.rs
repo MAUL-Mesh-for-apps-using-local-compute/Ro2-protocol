@@ -28,7 +28,7 @@ const LOCAL_CALLER: &str = "local";
 #[derive(Clone)]
 pub struct Api {
     pub scheduler: Arc<Scheduler<Box<dyn Backend>>>,
-    pub model: &'static str,
+    pub model: Arc<str>,
     pub token: Arc<str>,
     pub rate_per_min: u32,
 }
@@ -78,6 +78,7 @@ fn protocol_failure(code: ErrorCode, message: &str) -> Response {
         ErrorCode::QuotaExceeded => StatusCode::TOO_MANY_REQUESTS,
         ErrorCode::Overloaded | ErrorCode::ModelUnavailable => StatusCode::SERVICE_UNAVAILABLE,
         ErrorCode::Unauthorized => StatusCode::UNAUTHORIZED,
+        ErrorCode::BadRequest | ErrorCode::ContextTooLong => StatusCode::BAD_REQUEST,
         _ => StatusCode::INTERNAL_SERVER_ERROR,
     };
     let name = serde_json::to_value(code).unwrap_or_default();
@@ -85,7 +86,7 @@ fn protocol_failure(code: ErrorCode, message: &str) -> Response {
 }
 
 async fn models(State(api): State<Api>) -> Json<Value> {
-    Json(json!({"object": "list", "data": [{"id": api.model, "object": "model"}]}))
+    Json(json!({"object": "list", "data": [{"id": &*api.model, "object": "model"}]}))
 }
 
 enum Piece {
@@ -168,11 +169,11 @@ async fn chat(State(api): State<Api>, Json(body): Json<Value>) -> Response {
         );
     }
     let model = body["model"].as_str().unwrap_or("auto");
-    if model != "auto" && model != api.model {
+    if model != "auto" && model != &*api.model {
         return failure(StatusCode::NOT_FOUND, "forbidden_model", "unknown model");
     }
     let stream = body["stream"].as_bool().unwrap_or(false);
-    let model = api.model;
+    let model = Arc::clone(&api.model);
     let running = match start(api, body) {
         Ok(running) => running,
         Err(error) => return protocol_failure(error.code, &error.message),
@@ -200,19 +201,20 @@ fn openai_delta(delta: Delta) -> Value {
 
 fn stream_reply(
     running: Running,
-    model: &'static str,
+    model: Arc<str>,
 ) -> Sse<impl futures_util::Stream<Item = Result<Event, Infallible>>> {
     let id = format!("chatcmpl-{}", running.id);
     let created = unix_now_secs();
     let events = futures_util::stream::unfold(Some(running), move |state| {
         let id = id.clone();
+        let model = Arc::clone(&model);
         async move {
             let mut running = state?;
             let chunk = |delta: Value, finish: Value| {
                 Event::default().data(
                     json!({
                         "id": id, "object": "chat.completion.chunk",
-                        "created": created, "model": model,
+                        "created": created, "model": &*model,
                         "choices": [{"index": 0, "delta": delta, "finish_reason": finish}],
                     })
                     .to_string(),
@@ -240,7 +242,7 @@ fn stream_reply(
     Sse::new(futures_util::StreamExt::chain(events, done))
 }
 
-async fn whole_reply(mut running: Running, model: &'static str) -> Response {
+async fn whole_reply(mut running: Running, model: Arc<str>) -> Response {
     let mut content = String::new();
     // Streamed tool-call fragments, joined by index.
     let mut calls: std::collections::BTreeMap<u64, (String, String, String)> = Default::default();
@@ -278,7 +280,7 @@ async fn whole_reply(mut running: Running, model: &'static str) -> Response {
                     "id": format!("chatcmpl-{}", running.id),
                     "object": "chat.completion",
                     "created": unix_now_secs(),
-                    "model": model,
+                    "model": &*model,
                     "choices": [{"index": 0, "message": message, "finish_reason": finish_reason}],
                     "usage": {"completion_tokens": completion_tokens},
                 }))

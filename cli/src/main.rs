@@ -96,6 +96,13 @@ enum HubAction {
         model: Option<PathBuf>,
         #[arg(long)]
         llama_server: Option<PathBuf>,
+        /// Context each request is guaranteed, in tokens. More uses more
+        /// memory.
+        #[arg(long, default_value_t = 8192)]
+        context: u32,
+        /// Requests the model works on at once. More uses more memory.
+        #[arg(long, default_value_t = 1)]
+        parallel: u32,
         #[arg(long, default_value = "My Hub")]
         name: String,
         /// Also serve an OpenAI-compatible API on this loopback port (0
@@ -158,6 +165,8 @@ fn main() -> anyhow::Result<()> {
                 HubAction::Start {
                     model,
                     llama_server,
+                    context,
+                    parallel,
                     name,
                     yes,
                     http_port,
@@ -168,8 +177,12 @@ fn main() -> anyhow::Result<()> {
         } => runtime.block_on(hub::cmd_hub_start(
             &store,
             name,
-            model,
-            llama_server,
+            hub::ModelOptions {
+                path: model,
+                llama_server,
+                context_tokens: context,
+                parallel,
+            },
             hub::terminal_approver(yes),
             http_port,
             hub::Reach {
