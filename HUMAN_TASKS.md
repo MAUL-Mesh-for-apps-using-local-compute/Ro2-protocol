@@ -86,3 +86,20 @@ This repo supplies none, and running one spends money.
 
 Or tell me to skip it, and the report will keep saying "not run".
 
+
+## G4.2: one smoke test on an NVIDIA GPU
+
+Why: the gate needs it and there is no NVIDIA hardware here. A rented cloud
+GPU also works, but costs money.
+
+1. On Linux with an NVIDIA GPU, build `llama.cpp` with CUDA
+   (`docs/guide/gpu.md`).
+2. In this repo: `scripts/fetch-models.sh ~/.cache/ro2-models`
+3. Run:
+   ```sh
+   LLAMA_ARG_CTX_SIZE=4096 RO2_TOOL_TEST=1 \
+   RO2_LLAMA_SERVER=/path/to/llama.cpp/build/bin/llama-server \
+   RO2_LLAMA_MODEL=~/.cache/ro2-models/granite-4.1-3b-Q4_K_M.gguf \
+   cargo test -p maul-hub --features llama-integration --test tool_calling -- --nocapture
+   ```
+4. Paste back the output and `nvidia-smi --query-gpu=name,driver_version --format=csv`.
