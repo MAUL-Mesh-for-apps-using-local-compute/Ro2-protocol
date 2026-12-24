@@ -10,6 +10,7 @@ use axum::http::{header, StatusCode};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use axum::Router;
+use maul::guests;
 use maul::hub::{printable, Approver};
 use maul::paired;
 use maul::store::Store;
@@ -28,6 +29,8 @@ struct Pending {
 struct Request {
     device_id: String,
     name: String,
+    /// The owner's name for the guest, if it is one.
+    guest: Option<String>,
     allow: Option<bool>,
 }
 
@@ -64,11 +67,12 @@ pub async fn start(store: &Store, port: u16) -> anyhow::Result<Approver> {
         }
     });
 
-    Ok(Arc::new(move |cert| {
+    Ok(Arc::new(move |cert, guest| {
         let mut request = pending.request.lock().unwrap();
         *request = Some(Request {
             device_id: cert.device_id.clone(),
             name: printable(&cert.display_name),
+            guest: guest.map(|terms| terms.name.clone()),
             allow: None,
         });
         let (mut request, _) = pending
@@ -129,9 +133,13 @@ async fn page(State(web): State<Web>, Query(fields): Query<Fields>) -> Response 
         String::from("<!doctype html><meta charset=utf-8><title>Rule of Two hub</title>");
     if let Some(request) = web.pending.request.lock().unwrap().as_ref() {
         body += &format!(
-            "<h2>Allow \"{}\" ({})?</h2>{}{}",
+            "<h2>Allow \"{}\" ({}) {}?</h2>{}{}",
             escape(&request.name),
             escape(&request.device_id),
+            match &request.guest {
+                Some(name) => format!("as your guest {}", escape(name)),
+                None => "with full access".to_string(),
+            },
             form("answer", &request.device_id, true, "Allow"),
             form("answer", &request.device_id, false, "Deny"),
         );
@@ -142,17 +150,17 @@ async fn page(State(web): State<Web>, Query(fields): Query<Fields>) -> Response 
          Restart the service for a new one. Reload this page to see requests.</p><h2>Devices</h2>",
         escape(&link)
     );
+    let usage = guests::load_usage(&web.store).unwrap_or_default();
     for device in paired::load(&web.store).unwrap_or_default() {
         body += &format!(
-            "<p>{} ({})",
+            "<p>{} ({})<br>{}</p>",
             escape(&device.name),
-            escape(&device.device_id)
+            escape(&device.device_id),
+            escape(&guests::describe(&device, usage.get(&device.pass_id)))
         );
-        body += &if device.revoked {
-            " revoked</p>".to_string()
-        } else {
-            format!("</p>{}", form("revoke", &device.device_id, false, "Revoke"))
-        };
+        if !device.revoked {
+            body += &form("revoke", &device.device_id, false, "Revoke");
+        }
     }
     let headers = [
         (header::CACHE_CONTROL, "no-store"),

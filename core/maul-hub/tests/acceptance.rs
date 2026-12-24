@@ -126,6 +126,7 @@ fn quota_exceeded_returns_quota_exceeded_with_retry_after_ms() {
     );
     let limits = QuotaLimits {
         rate_per_min: Some(1),
+        daily_requests: None,
         daily_seconds: None,
     };
 

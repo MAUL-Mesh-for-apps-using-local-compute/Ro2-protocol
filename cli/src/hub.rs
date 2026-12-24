@@ -30,9 +30,11 @@ use maul_proto::{
     Quota, Usage, V1,
 };
 use qrcode::{render::unicode, QrCode};
+use tokio::sync::Semaphore;
 use uuid::Uuid;
 
-use crate::paired;
+use crate::guests::{self, GuestTerms};
+use crate::paired::{self, Paired};
 use crate::store::{Identity, Store};
 use crate::wire::advertised_addrs;
 use maul_client::remote::{bind_endpoint, decode_device_cert, encode_device_cert};
@@ -125,12 +127,13 @@ struct Session {
 type SessionSlot = Mutex<Option<Session>>;
 
 /// Decides whether a device that proved it holds the pairing code may pair.
-/// Called on a blocking thread, one request at a time.
-pub type Approver = Arc<dyn Fn(&DeviceCert) -> bool + Send + Sync>;
+/// Called on a blocking thread, one request at a time. The terms are those of
+/// the invite the device used, if it is a guest.
+pub type Approver = Arc<dyn Fn(&DeviceCert, Option<&GuestTerms>) -> bool + Send + Sync>;
 
 /// Asks on the terminal; `yes` approves without asking.
 pub fn terminal_approver(yes: bool) -> Approver {
-    Arc::new(move |cert| yes || ask(cert))
+    Arc::new(move |cert, guest| yes || ask(cert, guest))
 }
 
 struct HubCtx {
@@ -146,7 +149,26 @@ struct HubCtx {
     approve: Approver,
     /// One approval question on the terminal at a time.
     prompt: tokio::sync::Mutex<()>,
+    /// Guests wait here in order. Few run at once, so the owner is never
+    /// behind a queue of them.
+    guest_turns: Arc<Semaphore>,
+    /// One writer of the usage file at a time.
+    usage_file: Mutex<()>,
 }
+
+impl HubCtx {
+    fn save_usage(&self) {
+        let _one_at_a_time = self.usage_file.lock();
+        if let Err(error) = guests::save_usage(&self.store, &self.scheduler.usage()) {
+            eprintln!("[hub] could not save usage: {error}");
+        }
+    }
+}
+
+/// How long a guest's request waits for its turn.
+const GUEST_WAIT: Duration = Duration::from_secs(120);
+/// How soon a revoked or expired device stops receiving a reply in progress.
+const RECHECK: Duration = Duration::from_secs(1);
 
 /// How devices away from this network can reach the hub.
 pub struct Reach {
@@ -250,13 +272,15 @@ pub async fn cmd_hub_start(
         }
     };
 
+    let guest_concurrency = model.parallel.saturating_sub(1).clamp(1, 3);
     let scheduler = Arc::new(Scheduler::new(
         SchedulerConfig {
             total_concurrency: 4,
-            guest_concurrency: 1,
+            guest_concurrency,
         },
         Arc::new(backend),
     ));
+    scheduler.restore_usage(guests::load_usage(store)?);
 
     let pairing = PairingHost::default();
     let link = PairingLink {
@@ -284,11 +308,7 @@ pub async fn cmd_hub_start(
     if let Some(port) = http_port {
         let listener = crate::http::bind(port).await?;
         let url = format!("http://{}/v1", listener.local_addr()?);
-        // Random bytes, from the same generator as node keys.
-        let token = data_encoding::HEXLOWER.encode(&iroh::SecretKey::generate().to_bytes());
-        let path = store.dir().join("local-endpoint");
-        store.write_private(&path, format!("{url}\n{token}\n").as_bytes())?;
-        println!("Local API: {url} (token in {})", path.display());
+        let token = crate::http::publish(store, &url)?;
         let api = crate::http::Api {
             scheduler: Arc::clone(&scheduler),
             model: model_id.as_str().into(),
@@ -313,6 +333,8 @@ pub async fn cmd_hub_start(
         pairing,
         approve,
         prompt: Default::default(),
+        guest_turns: Arc::new(Semaphore::new(guest_concurrency as usize)),
+        usage_file: Default::default(),
     });
 
     loop {
@@ -396,7 +418,8 @@ async fn send_error(
     Ok(())
 }
 
-fn authorize(session: &Session, ctx: &HubCtx) -> bool {
+/// The record of the session's pass, if it is valid now.
+fn authorize(session: &Session, ctx: &HubCtx) -> Option<Paired> {
     let now = now_rfc3339();
     let request = AuthorizationRequest {
         now: &now,
@@ -407,11 +430,22 @@ fn authorize(session: &Session, ctx: &HubCtx) -> bool {
         connecting_app_id: None,
     };
     // If the record cannot be read, nobody gets in.
-    let Ok(devices) = paired::load(&ctx.store) else {
-        return false;
-    };
+    let devices = paired::load(&ctx.store).ok()?;
     let revoked = devices.iter().filter(|d| d.revoked).map(|d| &d.pass_id);
-    maul_pass::authorize(&session.pass, &ctx.owner.public_key(), &request, revoked).is_ok()
+    let pass_id =
+        maul_pass::authorize(&session.pass, &ctx.owner.public_key(), &request, revoked).ok()?;
+    // Nor does a pass without a record: its limits would be unknown.
+    devices.into_iter().find(|d| d.pass_id == pass_id)
+}
+
+fn limits(device: &Paired) -> QuotaLimits {
+    match &device.guest {
+        Some(terms) => terms.limits(RATE_PER_MIN),
+        None => QuotaLimits {
+            rate_per_min: Some(RATE_PER_MIN),
+            ..Default::default()
+        },
+    }
 }
 
 async fn handle_hello(
@@ -454,7 +488,7 @@ async fn handle_hello(
         device_id: cert.device_id.clone(),
         pass: pass_bytes,
     };
-    if !authorize(&session, ctx) {
+    let Some(device) = authorize(&session, ctx) else {
         return send_error(
             stream,
             ErrorCode::PassExpired,
@@ -462,7 +496,12 @@ async fn handle_hello(
             "pass failed authorization",
         )
         .await;
-    }
+    };
+    let seconds_left_today = limits(&device).daily_seconds.map(|limit| {
+        let used = ctx.scheduler.usage().get(&device.pass_id).copied();
+        let used = used.unwrap_or_default().at(unix_now_secs() * 1000).seconds;
+        u64::from(limit.saturating_sub(used as u32))
+    });
     *slot.lock().unwrap() = Some(session);
 
     let hello_ok = Message::HelloOk(HelloOk {
@@ -488,7 +527,7 @@ async fn handle_hello(
         },
         quota: Quota {
             requests_per_min: RATE_PER_MIN,
-            seconds_left_today: None,
+            seconds_left_today,
         },
     });
     stream.send(&hello_ok).await?;
@@ -508,9 +547,13 @@ pub fn printable(name: &str) -> String {
 
 /// "Allow <display_name>?" on the terminal. Anything but yes is no,
 /// including a closed stdin.
-fn ask(cert: &DeviceCert) -> bool {
+fn ask(cert: &DeviceCert, guest: Option<&GuestTerms>) -> bool {
+    let access = match guest {
+        Some(terms) => format!("as your guest {}", terms.name),
+        None => "with full access".to_string(),
+    };
     println!(
-        "Allow \"{}\" ({})? [y/N] ",
+        "Allow \"{}\" ({}) {access}? [y/N] ",
         printable(&cert.display_name),
         printable(&cert.device_id)
     );
@@ -536,13 +579,29 @@ async fn handle_pair_request(
                 remote_node_id: &remote_id,
                 owner_id: &ctx.identity.owner_id,
             };
-            ctx.pairing
-                .decide(&attempt, unix_now_secs() * 1000, |cert| (ctx.approve)(cert))
+            let now_ms = unix_now_secs() * 1000;
+            let invites = guests::invites(&ctx.store)?;
+            for (_, invite) in &invites {
+                ctx.pairing
+                    .offer_code(&invite.code, invite.expires_at_ms, now_ms);
+            }
+            let mut terms = None;
+            let decided = ctx.pairing.decide(&attempt, now_ms, |cert, code| {
+                let used = invites.iter().find(|(_, invite)| invite.code == code);
+                terms = used.map(|(_, invite)| invite.terms.clone());
+                (ctx.approve)(cert, terms.as_ref())
+            });
+            for (path, invite) in &invites {
+                if !ctx.pairing.is_outstanding(&invite.code, now_ms) {
+                    std::fs::remove_file(path)?;
+                }
+            }
+            anyhow::Ok(decided.map(|cert| (cert, terms)))
         })
-        .await?
+        .await??
     };
-    let device_cert = match decided {
-        Ok(cert) => cert,
+    let (device_cert, guest) = match decided {
+        Ok(decided) => decided,
         Err(error) => {
             let (code, retry_after_ms) = match error {
                 PairingError::RateLimited { retry_after_ms } => {
@@ -565,7 +624,11 @@ async fn handle_pair_request(
     };
 
     let device_id = device_cert.device_id.clone();
-    let display_name = printable(&device_cert.display_name);
+    // For a guest, the name the owner gave them.
+    let display_name = guest.as_ref().map_or_else(
+        || printable(&device_cert.display_name),
+        |terms| terms.name.clone(),
+    );
     let adopted = match device_cert.owner_adopt(&ctx.owner) {
         Ok(cert) => cert,
         Err(error) => {
@@ -576,28 +639,37 @@ async fn handle_pair_request(
     let now = unix_now_secs();
     let pass_id = format!("p_{}", Uuid::now_v7().as_simple());
     // Recorded before the pass is sent, so every pass in use can be revoked.
-    {
-        let _one_at_a_time = ctx.prompt.lock().await;
-        let mut devices = paired::load(&ctx.store)?;
-        devices.push(paired::Paired {
+    paired::update(&ctx.store, |devices| {
+        devices.push(Paired {
             device_id: device_id.clone(),
             name: display_name.clone(),
             pass_id: pass_id.clone(),
             revoked: false,
+            guest: guest.clone(),
         });
-        paired::save(&ctx.store, &devices)?;
-    }
+    })?;
     let facts = PassFacts {
         pass_id,
-        kind: PassKind::Owner,
+        kind: match guest {
+            Some(_) => PassKind::Guest,
+            None => PassKind::Owner,
+        },
         issuer: ctx.identity.owner_id.clone(),
         grantee: device_id.clone(),
         resource: ctx.identity.device_id.clone(),
-        expires: format_unix_secs(now + ONE_YEAR_SECS),
+        expires: format_unix_secs(
+            guest
+                .as_ref()
+                .map_or(now + ONE_YEAR_SECS, |terms| terms.expires_at),
+        ),
         model_allow: None,
         rate_per_min: Some(RATE_PER_MIN),
-        daily_seconds: None,
-        tools: Some(Tools::All),
+        daily_requests: guest.as_ref().and_then(|terms| terms.daily_requests),
+        daily_seconds: guest.as_ref().and_then(|terms| terms.daily_seconds),
+        tools: Some(match guest {
+            Some(_) => Tools::None,
+            None => Tools::All,
+        }),
         app_id: None,
     };
     let pass_bytes = match maul_pass::issue(&facts, &ctx.owner.secret_bytes()) {
@@ -631,7 +703,8 @@ async fn handle_infer(
 ) -> anyhow::Result<()> {
     let request_id = infer.request_id;
     let session = slot.lock().unwrap().clone();
-    let Some(session) = session.filter(|session| authorize(session, ctx)) else {
+    let authorized = session.and_then(|session| Some((authorize(&session, ctx)?, session)));
+    let Some((device, session)) = authorized else {
         return send_error(
             stream,
             ErrorCode::Unauthorized,
@@ -651,6 +724,23 @@ async fn handle_infer(
         .await;
     }
 
+    let turn = if device.guest.is_some() {
+        let turns = Arc::clone(&ctx.guest_turns);
+        tokio::select! {
+            turn = tokio::time::timeout(GUEST_WAIT, turns.acquire_owned()) => match turn {
+                Ok(turn) => Some(turn?),
+                Err(_) => {
+                    let busy = "the hub is busy with other guests";
+                    return send_error(stream, ErrorCode::Overloaded, Some(request_id), busy).await;
+                }
+            },
+            // A cancel, or the guest has gone.
+            _ = stream.recv() => return Ok(()),
+        }
+    } else {
+        None
+    };
+
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Event>();
     let on_delta = {
         let tx = tx.clone();
@@ -658,20 +748,25 @@ async fn handle_infer(
             let _ = tx.send(Event::Delta(delta));
         }
     };
-    let on_finish = move |outcome: BackendOutcome| {
-        let _ = tx.send(Event::Finish(outcome));
+    let on_finish = {
+        let ctx = Arc::clone(ctx);
+        move |outcome: BackendOutcome| {
+            drop(turn);
+            ctx.save_usage();
+            let _ = tx.send(Event::Finish(outcome));
+        }
     };
 
-    let limits = QuotaLimits {
-        rate_per_min: Some(RATE_PER_MIN),
-        daily_seconds: None,
-    };
     let submitted = ctx.scheduler.submit(
         infer.clone(),
-        &session.device_id,
-        Lane::Owner,
+        &device.pass_id,
+        if device.guest.is_some() {
+            Lane::Guest
+        } else {
+            Lane::Owner
+        },
         unix_now_secs() * 1000,
-        limits,
+        limits(&device),
         on_delta,
         on_finish,
     );
@@ -687,8 +782,16 @@ async fn handle_infer(
     let mut index = 0u32;
     let mut completion_tokens = 0u64;
     let mut peer_open = true;
+    let mut recheck = tokio::time::interval(RECHECK);
     loop {
         tokio::select! {
+            _ = recheck.tick() => {
+                if authorize(&session, ctx).is_none() {
+                    ctx.scheduler.cancel(submitted);
+                    let ended = "access to this hub has ended";
+                    return send_error(stream, ErrorCode::PassRevoked, Some(request_id), ended).await;
+                }
+            }
             event = rx.recv() => {
                 match event {
                     Some(Event::Delta(delta)) => {
@@ -748,7 +851,7 @@ async fn handle_presence(
     ctx: &Arc<HubCtx>,
 ) -> anyhow::Result<()> {
     let session = slot.lock().unwrap().clone();
-    let Some(session) = session.filter(|session| authorize(session, ctx)) else {
+    let Some(session) = session.filter(|session| authorize(session, ctx).is_some()) else {
         return send_error(
             stream,
             ErrorCode::Unauthorized,
@@ -769,7 +872,7 @@ async fn handle_presence(
             p50_latency_ms: None,
             network: Some(maul_proto::NetworkPath::Lan),
         });
-        if !authorize(&session, ctx) || stream.send(&presence).await.is_err() {
+        if authorize(&session, ctx).is_none() || stream.send(&presence).await.is_err() {
             return Ok(());
         }
         tokio::time::sleep(interval).await;

@@ -117,12 +117,13 @@ pub fn attenuate(
 /// Verifies `pass_bytes` chains to `owner_public_key` and authorizes
 /// `request`, enforcing every check the pass's authority block carries
 /// (expiry, grantee, resource, model allow-list, app ID) plus revocation.
+/// Returns the pass ID the owner signed, for looking up its limits.
 pub fn authorize(
     pass_bytes: &[u8],
     owner_public_key: &[u8; 32],
     request: &AuthorizationRequest,
     revoked_pass_ids: impl IntoIterator<Item = impl AsRef<str>>,
-) -> Result<(), PassError> {
+) -> Result<String, PassError> {
     let key = owner_key_provider(owner_public_key)?;
     let biscuit =
         Biscuit::from(pass_bytes, key).map_err(|e| PassError::InvalidToken(e.to_string()))?;
@@ -166,8 +167,15 @@ pub fn authorize(
         .map_err(|e| PassError::InvalidToken(e.to_string()))?;
     authorizer
         .authorize()
-        .map(|_| ())
-        .map_err(|e| PassError::NotAuthorized(e.to_string()))
+        .map_err(|e| PassError::NotAuthorized(e.to_string()))?;
+    // Only the owner-signed block is asked, not blocks a holder appended.
+    let ids: Vec<(String,)> = authorizer
+        .query("id($p) <- pass_id($p)")
+        .map_err(|e| PassError::InvalidToken(e.to_string()))?;
+    match ids.as_slice() {
+        [(id,)] => Ok(id.clone()),
+        _ => Err(PassError::InvalidFacts("expected exactly one pass_id")),
+    }
 }
 
 #[cfg(test)]
@@ -190,6 +198,7 @@ mod tests {
             expires: "2027-01-01T00:00:00Z".into(),
             model_allow: None,
             rate_per_min: None,
+            daily_requests: None,
             daily_seconds: None,
             tools: None,
             app_id: None,
@@ -204,6 +213,18 @@ mod tests {
             model: "balanced-8b-q4",
             connecting_id: "d_1",
             connecting_app_id: None,
+        }
+    }
+
+    #[test]
+    fn a_holder_cannot_claim_another_pass_id() {
+        let (secret, public) = owner_keys();
+        let pass = issue(&owner_pass("d_hub"), &secret).unwrap();
+        let request = base_request("2026-12-20T00:00:00Z", "d_hub");
+        let forged = attenuate(&pass, &public, "pass_id(\"p_other\");").unwrap();
+        for pass in [pass, forged] {
+            let id = authorize(&pass, &public, &request, Vec::<String>::new()).unwrap();
+            assert_eq!(id, "p_owner_1");
         }
     }
 
@@ -262,6 +283,7 @@ mod tests {
             expires: "2027-01-01T00:00:00Z".into(),
             model_allow: None,
             rate_per_min: None,
+            daily_requests: None,
             daily_seconds: None,
             tools: Some(Tools::None),
             app_id: Some("com.example.journal".into()),

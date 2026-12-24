@@ -84,11 +84,12 @@ Optional facts and checks (attenuation blocks MAY only narrow):
 ```
 model_allow("balanced-8b-q4");          // repeated; absent = all
 rate_per_min(20);
+daily_requests(100);                     // per UTC day, as is daily_seconds
 daily_seconds(7200);
 tools("none"|"all");
 app_id("com.example.journal");          // required for kind("app")
 ```
-Verification uses the Rust `biscuit-auth` authorizer with facts `time(now)`, `resource(this hub)`, `operation("infer"|"embed")`, `model(requested)`. Masters cache verification per connection and recheck expiry every minute.
+Verification uses the Rust `biscuit-auth` authorizer with facts `time(now)`, `resource(this hub)`, `operation("infer"|"embed")`, `model(requested)`. Masters cache verification per connection and recheck expiry at least every minute.
 
 **Revocation object:** `{ "pass_id": "...", "revoked_at": "...", "issuer": "<owner id>", "sig": "<owner root signature>" }`. Masters persist revocations until the pass would have expired.
 
@@ -104,7 +105,7 @@ Verification uses the Rust `biscuit-auth` authorizer with facts `time(now)`, `re
 ## 7. Pairing (QR, same network or remote)
 1. Master shows `maul://pair?n=<node id>&c=<128-bit one-time code, base32>&h=<hub name>&o=<owner id>[&a=<ip:port>]*[&r=<relay URL>]`, valid 5 minutes, single use. Values are percent-encoded; `a` is an optional, repeatable direct-address hint; `r` is an optional relay the hub is reachable through; unknown parameters are ignored.
 2. Apprentice dials `n`, sends `pair_request{ device_cert (self-signed for a new device, or owner-signed), proof: HMAC-SHA256(code, device_cert) }`, where the HMAC key is the code's text and the message is the exact UTF-8 bytes of the `device_cert` field as sent.
-3. Master shows "Allow <display_name>?" to the user. On approval: if the apprentice has no owner, the master's owner adopts it (owner root signs its cert); master issues an `owner` pass (or `app` pass for an app instance) and returns `pair_ok{ device_cert (owner-signed), pass, owner_root_public_key }`.
+3. Master shows "Allow <display_name>?" to the user. On approval: if the apprentice has no owner, the master's owner adopts it (owner root signs its cert); master issues an `owner` pass (or `app` pass for an app instance, or a `guest` pass if the code came from an invite for another person) and returns `pair_ok{ device_cert (owner-signed), pass, owner_root_public_key }`.
 4. The one-time code is destroyed after use or expiry. Failed proofs are rate limited (5 per minute).
 
 ## 8. Versioning

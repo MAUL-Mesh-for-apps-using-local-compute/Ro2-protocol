@@ -103,10 +103,7 @@ pub async fn cmd_serve(store: &Store, port: u16, until_stdin_closes: bool) -> an
     ));
     let listener = http::bind(port).await?;
     let url = format!("http://{}/v1", listener.local_addr()?);
-    let token = data_encoding::HEXLOWER.encode(&iroh::SecretKey::generate().to_bytes());
-    let path = store.dir().join("local-endpoint");
-    store.write_private(&path, format!("{url}\n{token}\n").as_bytes())?;
-    println!("Local API: {url} (token in {})", path.display());
+    let token = http::publish(store, &url)?;
 
     let api = http::Api {
         scheduler,

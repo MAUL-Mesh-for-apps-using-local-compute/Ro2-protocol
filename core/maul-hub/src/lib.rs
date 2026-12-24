@@ -13,5 +13,6 @@ pub use backend::{Backend, BackendOutcome};
 pub use engine::{EngineBackend, EngineError};
 pub use lane::{Lane, LaneScheduler};
 pub use llama::{LlamaBackend, LlamaConfig};
-pub use pairing::{PairingAttempt, PairingError, PairingHost, CODE_TTL_MS};
-pub use scheduler::{QuotaLimits, Scheduler, SchedulerConfig};
+pub use maul_quota::{QuotaLimits, Usage};
+pub use pairing::{random_code, PairingAttempt, PairingError, PairingHost, CODE_TTL_MS};
+pub use scheduler::{Scheduler, SchedulerConfig};

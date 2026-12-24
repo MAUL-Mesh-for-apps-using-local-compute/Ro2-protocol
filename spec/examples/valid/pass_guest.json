@@ -7,6 +7,7 @@
   "expires": "2026-12-27T00:00:00Z",
   "model_allow": ["fast-3b-q4"],
   "rate_per_min": 10,
+  "daily_requests": 100,
   "daily_seconds": 7200,
   "tools": "none"
 }
