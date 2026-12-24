@@ -5,14 +5,7 @@ import SwiftUI
 ///
 /// It keeps nothing: pairing is forgotten when the app quits. A real app
 /// stores `exportState()` in the Keychain.
-@main
-struct SampleApp: App {
-    var body: some Scene {
-        WindowGroup { ContentView() }
-    }
-}
-
-struct ContentView: View {
+public struct ContentView: View {
     #if os(macOS)
         private let client = MAULClient(displayName: "Sample", kind: .macos)
     #else
@@ -22,7 +15,9 @@ struct ContentView: View {
     @State private var link = ""
     @State private var output = "Not paired"
 
-    var body: some View {
+    public init() {}
+
+    public var body: some View {
         Form {
             let names = nearby.map(\.name).joined(separator: ", ")
             Text("Nearby hubs: \(names.isEmpty ? "none" : names)")
