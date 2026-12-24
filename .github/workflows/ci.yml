@@ -30,6 +30,9 @@ jobs:
         run: cargo build --workspace --all-targets
       - name: cargo test
         run: cargo test --workspace
+      - name: The crates package and build as published (publishes nothing)
+        if: runner.os == 'Linux'
+        run: cargo publish --dry-run --workspace
       - name: Install, start and stop the systemd service
         if: runner.os == 'Linux'
         run: |
@@ -134,6 +137,11 @@ jobs:
         run: |
           xcodebuild build -quiet -scheme MAULClient -destination 'generic/platform=iOS'
           xcodebuild build -quiet -scheme MAULClient -destination 'generic/platform=iOS Simulator'
+      - name: Build the sample app for iOS device and simulator
+        working-directory: apple/sample
+        run: |
+          xcodebuild build -quiet -scheme MaulSample -destination 'generic/platform=iOS'
+          xcodebuild build -quiet -scheme MaulSample -destination 'generic/platform=iOS Simulator'
 
   python-package:
     name: python package
