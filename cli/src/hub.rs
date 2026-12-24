@@ -588,7 +588,7 @@ async fn handle_pair_request(
             let mut terms = None;
             let decided = ctx.pairing.decide(&attempt, now_ms, |cert, code| {
                 let used = invites.iter().find(|(_, invite)| invite.code == code);
-                terms = used.map(|(_, invite)| invite.terms.clone());
+                terms = used.and_then(|(_, invite)| invite.terms.clone());
                 (ctx.approve)(cert, terms.as_ref())
             });
             for (path, invite) in &invites {

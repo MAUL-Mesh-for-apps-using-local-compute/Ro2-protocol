@@ -39,7 +39,8 @@ impl GuestTerms {
 pub struct Invite {
     pub code: String,
     pub expires_at_ms: u64,
-    pub terms: GuestTerms,
+    /// `None` invites one of the owner's own devices, with full access.
+    pub terms: Option<GuestTerms>,
 }
 
 fn invites_dir(store: &Store) -> PathBuf {
@@ -68,7 +69,7 @@ pub fn invites(store: &Store) -> Result<Vec<(PathBuf, Invite)>, StoreError> {
 }
 
 /// Writes an invite for the running hub and returns the link to send.
-pub fn invite(store: &Store, terms: GuestTerms) -> anyhow::Result<PairingLink> {
+pub fn invite(store: &Store, terms: Option<GuestTerms>) -> anyhow::Result<PairingLink> {
     // The hub's own link has its address; only the code differs.
     let mut link: PairingLink = std::fs::read_to_string(store.pairing_link_path())
         .map_err(|_| anyhow::anyhow!("start the hub first: maul hub start"))?
@@ -87,6 +88,26 @@ pub fn invite(store: &Store, terms: GuestTerms) -> anyhow::Result<PairingLink> {
     Ok(link)
 }
 
+impl GuestTerms {
+    /// Terms that start now and last `days` (1 to 365).
+    pub fn new(
+        name: &str,
+        requests_per_day: u32,
+        minutes_per_day: Option<u32>,
+        days: u32,
+    ) -> anyhow::Result<Self> {
+        let name = printable(name);
+        anyhow::ensure!(!name.trim().is_empty(), "the guest needs a name");
+        anyhow::ensure!((1..=365).contains(&days), "days must be 1 to 365");
+        Ok(Self {
+            name,
+            daily_requests: Some(requests_per_day),
+            daily_seconds: minutes_per_day.map(|minutes| minutes.saturating_mul(60)),
+            expires_at: unix_now_secs() + u64::from(days) * 24 * 60 * 60,
+        })
+    }
+}
+
 pub fn cmd_invite(
     store: &Store,
     name: &str,
@@ -94,19 +115,12 @@ pub fn cmd_invite(
     minutes_per_day: Option<u32>,
     days: u32,
 ) -> anyhow::Result<()> {
-    let name = printable(name);
-    anyhow::ensure!(!name.trim().is_empty(), "the guest needs a name");
-    let terms = GuestTerms {
-        name,
-        daily_requests: Some(requests_per_day),
-        daily_seconds: minutes_per_day.map(|minutes| minutes.saturating_mul(60)),
-        expires_at: unix_now_secs() + u64::from(days) * 24 * 60 * 60,
-    };
+    let terms = GuestTerms::new(name, requests_per_day, minutes_per_day, days)?;
     println!(
         "Send this to {}. It works once, within 5 minutes, while the hub runs:",
         terms.name
     );
-    println!("  maul pair '{}'", invite(store, terms)?);
+    println!("  maul pair '{}'", invite(store, Some(terms))?);
     println!("Then allow the request on the hub.");
     Ok(())
 }
