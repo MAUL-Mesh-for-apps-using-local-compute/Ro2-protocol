@@ -39,7 +39,7 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G6.1 | Benchmark harness | AUTO | WAITING_HUMAN | 2026-12-24 | Harness works; needs a fallback endpoint |
 | G6.2 | Benchmark on real hardware | DEVICE | WAITING_HUMAN | 2026-12-24 | Needs a 16 GB+ machine |
 | G7.1 | Security review | AUTO + HUMAN | PASS_WITH_NOTE | 2026-12-24 | Not independently reviewed; several §11 controls marked not yet (ADR 0019) |
-| G7.2 | Reliability | AUTO | WAITING_HUMAN | 2026-12-24 | Failure test 99.8% (ADR 0018); soak failed on memory growth under nonstop use |
+| G7.2 | Reliability | AUTO | WAITING_HUMAN | 2026-12-24 | Failure test 99.8% (ADR 0018); soak still fails for clients that start a new process per request |
 | G7.3 | Performance | AUTO + DEVICE | WAITING_HUMAN | 2026-12-24 | Hub target met; phone measurement left |
 | G7.4 | Package releases 1.0 | HUMAN + AUTO | WAITING_HUMAN | 2026-12-24 | Registry accounts; after G2.5 |
 
@@ -82,3 +82,4 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 
 **2026-12-24 (final)** — No gate is left for the agent to work on alone. The 5-hour soak (run 51502571504) failed: hub memory grew 10% after 3,070 nonstop requests; cause and options in `docs/progress/G7.2.md`. Gates blocked: none. Maintainer: `HUMAN_TASKS.md`.
 
+Later the same day: long-running clients now reuse one port, which stops the growth for them (`docs/progress/G7.2.md`).

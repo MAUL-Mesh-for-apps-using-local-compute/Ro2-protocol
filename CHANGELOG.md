@@ -13,6 +13,8 @@ Nothing has been released.
   a hub over the mesh.
 - Hubs announce themselves on the local network; `maul discover`, and
   nearby-hub lists in the Swift and Kotlin libraries.
+- Client libraries and `maul serve` connect from one port, so a busy app no
+  longer grows the hub's memory with each request.
 - `maul-hubd`, a background hub with a loopback web page; systemd unit and
   Windows service installer.
 
