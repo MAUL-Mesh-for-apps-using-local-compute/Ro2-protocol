@@ -19,6 +19,7 @@ two physical machines.
 - [Concepts](concepts.md)
 - [Security: what is and isn't protected](security.md)
 - [FAQ](faq.md)
+- [GPU backends](gpu.md)
 
 ## Reference
 

@@ -25,15 +25,8 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 ## Waiting now
 <!-- The agent writes current asks here with exact steps -->
 
-- **G7.2 (a decision):** the failure test reached 98.97% against a target
-  above 99%. Pick a fix: (1) make the simulator treat loss as delay, as QUIC
-  does, or (2) let the client retry once. Details in `docs/progress/G7.2.md`.
-- **G7.3 (needs a phone):** measuring the libraries' overhead per request.
-
-- **G7.1 (a decision):** `ARCHITECTURE.md` §11 lists protections that are not
-  built: per-app passes, guest invitations, hardware-backed keys in the CLI,
-  and prompt-injection helpers (see `docs/guide/security.md`). Tell the agent
-  whether to build them or to mark them "not yet" in §11.
+- **G7.2:** run `scripts/soak.sh 72` on a machine that can stay awake for
+  three days (a computer or small server) and paste the last lines back.
 
 - **G3.6 (try one editor, 10 minutes):** run
   `cargo run -p maul -- init` once, then
@@ -86,3 +79,32 @@ This repo supplies none, and running one spends money.
 
 Or tell me to skip it, and the report will keep saying "not run".
 
+
+## G4.2: one smoke test on an NVIDIA GPU
+
+Why: the gate needs it and there is no NVIDIA hardware here. A rented cloud
+GPU also works, but costs money.
+
+1. On Linux with an NVIDIA GPU, build `llama.cpp` with CUDA
+   (`docs/guide/gpu.md`).
+2. In this repo: `scripts/fetch-models.sh ~/.cache/ro2-models`
+3. Run:
+   ```sh
+   LLAMA_ARG_CTX_SIZE=4096 RO2_TOOL_TEST=1 \
+   RO2_LLAMA_SERVER=/path/to/llama.cpp/build/bin/llama-server \
+   RO2_LLAMA_MODEL=~/.cache/ro2-models/granite-4.1-3b-Q4_K_M.gguf \
+   cargo test -p maul-hub --features llama-integration --test tool_calling -- --nocapture
+   ```
+4. Paste back the output and `nvidia-smi --query-gpu=name,driver_version --format=csv`.
+
+## G3.3: see a hub appear on an Android phone
+
+Why: discovery has to be seen on a real device. Needs an Android phone on the
+same Wi-Fi as your laptop.
+
+1. Build and install the sample app (`android/README.md`, then
+   `gradle -p android/sdk :sample:installDebug` with the phone plugged in).
+2. On the laptop: `cargo run -p maul -- init`, then
+   `cargo run -p maul -- hub start`.
+3. Open the app. Tell me how many seconds until "Nearby hubs" shows the hub
+   (the target is under 3), and any error.

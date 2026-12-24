@@ -282,3 +282,43 @@ impl maul_sim::FakeBackend for UnauthorizedBackend {
         })]
     }
 }
+
+/// G7.2: three hubs, 5% packet loss, and one hub cut off at a time.
+#[test]
+fn fallback_succeeds_over_99_percent_under_loss_and_partitions() {
+    const REQUESTS: usize = 3_000;
+    let config = NetworkConfig {
+        loss_rate: 0.05,
+        // QUIC sends lost data again (RFC 9000 §13.3); see ADR 0018.
+        resend_ticks: Some(200),
+        ..NetworkConfig::default()
+    };
+    let mut mesh = SimMesh::new(72, config);
+    let client = mesh.register_device();
+    let names = ["a", "b", "c"];
+    let ids = names.map(|_| mesh.register_device());
+    for id in ids {
+        mesh.register_backend(id, ScriptedBackend::new("m1"));
+    }
+    let targets: Vec<Target> = names.iter().map(|name| hub(name)).collect();
+
+    let mut succeeded = 0;
+    for request in 0..REQUESTS {
+        // Every 100 requests a different hub drops off the network.
+        let cut = ids[(request / 100) % ids.len()];
+        for id in ids {
+            mesh.heal(client, id);
+        }
+        mesh.partition(client, cut);
+        let mut transport = SimTransport {
+            mesh: &mut mesh,
+            client,
+            devices: targets.iter().map(Target::label).zip(ids).collect(),
+            extra_latency_ms: HashMap::new(),
+        };
+        let (_, outcome) = execute(&step(), &Policy::default(), &targets, &mut transport);
+        succeeded += usize::from(outcome.is_ok());
+    }
+    println!("{succeeded}/{REQUESTS} succeeded");
+    assert!(succeeded * 100 > REQUESTS * 99, "{succeeded}/{REQUESTS}");
+}

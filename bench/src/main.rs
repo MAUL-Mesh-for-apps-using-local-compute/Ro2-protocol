@@ -12,6 +12,7 @@ use anyhow::Context;
 use call::{ask, Answer, Endpoint};
 use maul_proto::{Need, NetworkPath, Thermal};
 use maul_proto::{Privacy, Step, StepKind};
+use maul_router::verify::{threshold, tool_call_score};
 use maul_router::{place, Capabilities, HubHealth, Policy, Target};
 
 const USAGE: &str = "usage: bench run (--all | --config <name>) [--limit N] [--home DIR]
@@ -108,7 +109,10 @@ async fn run_case(
         by_hub: false,
         fallback_tried: false,
     };
-    for is_hub in order(config, targets, u32::try_from(tokens).unwrap_or(u32::MAX)) {
+    let order = order(config, targets, u32::try_from(tokens).unwrap_or(u32::MAX));
+    // Time lost to attempts that were given up on or rejected.
+    let mut spent = Duration::ZERO;
+    for (tried, &is_hub) in order.iter().enumerate() {
         let endpoint = match (is_hub, &targets.fallback) {
             (true, _) => &targets.hub,
             (false, Some(fallback)) => fallback,
@@ -121,14 +125,31 @@ async fn run_case(
         } else {
             Duration::from_secs(300)
         };
+        let started = std::time::Instant::now();
         match ask(http, endpoint, &case.messages, &case.tools, first_token).await {
-            Ok(answer) => {
+            Ok(mut answer) => {
+                // Router v2: a badly formed result is retried one tier up.
+                let higher = tried + 1 < order.len();
+                if config == "rule_of_two"
+                    && higher
+                    && threshold(StepKind::ToolChoice)
+                        .is_some_and(|min| tool_call_score(&case.tools, &answer.calls) < min)
+                {
+                    eprintln!("{} ({config}): result rejected, escalating", case.id);
+                    spent += started.elapsed();
+                    continue;
+                }
+                answer.ttft += spent;
+                answer.latency += spent;
                 outcome.correct = score::correct(case, &answer.calls);
                 outcome.by_hub = is_hub;
                 outcome.answer = Some(answer);
                 break;
             }
-            Err(error) => eprintln!("{} ({config}): {error:#}", case.id),
+            Err(error) => {
+                eprintln!("{} ({config}): {error:#}", case.id);
+                spent += started.elapsed();
+            }
         }
     }
     outcome

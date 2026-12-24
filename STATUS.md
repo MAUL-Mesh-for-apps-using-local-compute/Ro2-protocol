@@ -25,21 +25,21 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 | G2.5 | Two-machine test | DEVICE | WAITING_HUMAN | 2026-12-24 | Script and relay support ready; needs a second machine |
 | G3.1 | Swift package (MAULClient) | AUTO | IN_PROGRESS | 2026-12-23 | |
 | G3.2 | Kotlin core library | AUTO | PASS_WITH_NOTE | 2026-12-24 | Not run on a device; no published AAR |
-| G3.3 | Discovery parity | AUTO + DEVICE | IN_PROGRESS | 2026-12-24 | Router vectors in SDKs and phone check left |
+| G3.3 | Discovery parity | AUTO + DEVICE | WAITING_HUMAN | 2026-12-24 | Phone check left; no iOS sample app |
 | G3.4 | JS/TS client | AUTO | PASS_WITH_NOTE | 2026-12-24 | Not on npm; publishing is part of G7.4 |
 | G3.5 | Python client | AUTO | PASS_WITH_NOTE | 2026-12-24 | Examples run in CI; PyPI publishing is part of G7.4 |
 | G3.6 | MCP and IDE recipes | AUTO | WAITING_HUMAN | 2026-12-24 | Script recipe tested; no editor tried |
 | G4.1 | Headless hub daemon | AUTO | PASSED | 2026-12-24 | |
-| G4.2 | GPU backends | AUTO + DEVICE | TODO | | |
+| G4.2 | GPU backends | AUTO + DEVICE | WAITING_HUMAN | 2026-12-24 | M1 passed; NVIDIA run needed |
 | G4.3 | Multi-hub scheduling | AUTO | PASSED | 2026-12-24 | |
-| G4.4 | Router v2 — escalation | AUTO | TODO | | |
+| G4.4 | Router v2 — escalation | AUTO | WAITING_HUMAN | 2026-12-24 | Verifier built; proof needs the G6.1 fallback |
 | G5.1 | Protocol docs and site | AUTO | PASS_WITH_NOTE | 2026-12-24 | Markdown on GitHub; no published website |
 | G5.2 | Repo polish | AUTO | WAITING_HUMAN | 2026-12-24 | Private vulnerability reporting is off (HUMAN_TASKS.md) |
 | G5.3 | Public repository launch | HUMAN | TODO | | |
 | G6.1 | Benchmark harness | AUTO | WAITING_HUMAN | 2026-12-24 | Harness works; needs a fallback endpoint |
 | G6.2 | Benchmark on real hardware | DEVICE | TODO | | |
-| G7.1 | Security review | AUTO + HUMAN | IN_PROGRESS | 2026-12-24 | Fuzz campaign and maintainer decision on §11 left |
-| G7.2 | Reliability | AUTO | BLOCKED | 2026-12-24 | Chaos run 98.97% (target >99%); 72 h soak not run |
+| G7.1 | Security review | AUTO + HUMAN | PASS_WITH_NOTE | 2026-12-24 | Not independently reviewed; several §11 controls marked not yet (ADR 0019) |
+| G7.2 | Reliability | AUTO | WAITING_HUMAN | 2026-12-24 | Failure test 99.8% (ADR 0018); 72 h soak not run |
 | G7.3 | Performance | AUTO + DEVICE | WAITING_HUMAN | 2026-12-24 | Hub target met; phone measurement left |
 | G7.4 | Package releases 1.0 | HUMAN + AUTO | TODO | | |
 
@@ -77,3 +77,5 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 **2026-12-24** — Gates passed: G2.6 (local OpenAI-compatible endpoint). Gates blocked: none. In progress: G3.1 (Swift; sample app by URL needs a published artifact), G3.4 (JS), G3.5 (Python), G5.2 (repo polish). PR #8 was merged after its two macOS jobs could not get a hosted runner; the six other checks passed. Maintainer: see the G5.2 item in `HUMAN_TASKS.md`.
 
 **2026-12-24 (later)** — Gates passed: G3.5 with note. Gates blocked: none. G3.2's acceptance checks pass in CI (PR #10, merged with the two macOS jobs still queued; it changes no Swift or macOS code). Maintainer: the G5.2 item in `HUMAN_TASKS.md`.
+
+**2026-12-24 (end of session)** — Gates passed: G4.1; G3.4 with note. 22 of 36 passed. 24 h fuzzing clean. Benchmark `hub_only` 88.0% (264/300). Gates blocked: G7.2. Maintainer: `HUMAN_TASKS.md` (G2.5, G3.6, G4.2, G5.2, G6.1, G7.3) and the G7.1 and G7.2 decisions.

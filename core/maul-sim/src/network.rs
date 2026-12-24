@@ -28,6 +28,10 @@ pub struct NetworkConfig {
     /// Inclusive range of logical delivery ticks of latency applied to a
     /// message that isn't dropped.
     pub latency_ticks: (u64, u64),
+    /// `None` drops a lost message for good, like a datagram. `Some(ticks)`
+    /// models a reliable stream such as QUIC's: each loss delays the message
+    /// by `ticks` while it is sent again. Partitions drop either way.
+    pub resend_ticks: Option<u64>,
 }
 
 impl Default for NetworkConfig {
@@ -35,6 +39,7 @@ impl Default for NetworkConfig {
         Self {
             loss_rate: 0.0,
             latency_ticks: (1, 1),
+            resend_ticks: None,
         }
     }
 }
@@ -147,9 +152,20 @@ impl VirtualNetwork {
             return Err(SimError::UnknownDevice(to));
         }
         self.stats.sent += 1;
-        if self.partitions.contains(&(from, to)) || self.rng.random_bool(self.config.loss_rate) {
+        if self.partitions.contains(&(from, to)) {
             self.stats.dropped += 1;
             return Ok(());
+        }
+        let mut resending = 0;
+        while self.rng.random_bool(self.config.loss_rate) {
+            match self.config.resend_ticks {
+                // A link that loses everything never gets through.
+                Some(ticks) if self.config.loss_rate < 1.0 => resending += ticks,
+                _ => {
+                    self.stats.dropped += 1;
+                    return Ok(());
+                }
+            }
         }
         let (min, max) = self.config.latency_ticks;
         let delay = if min >= max {
@@ -160,7 +176,7 @@ impl VirtualNetwork {
         let seq = self.next_seq;
         self.next_seq += 1;
         self.queue.push(Event {
-            deliver_at: self.clock + delay,
+            deliver_at: self.clock + resending + delay,
             seq,
             from,
             to,
@@ -238,6 +254,7 @@ mod tests {
             NetworkConfig {
                 loss_rate: 1.0,
                 latency_ticks: (1, 1),
+                resend_ticks: None,
             },
         );
         let a = net.register_device();
@@ -248,6 +265,28 @@ mod tests {
         assert!(net.step().is_none());
         assert_eq!(net.stats().dropped, 50);
         assert_eq!(net.stats().delivered, 0);
+    }
+
+    #[test]
+    fn a_resending_link_delays_lost_messages_instead_of_dropping_them() {
+        let config = NetworkConfig {
+            loss_rate: 0.5,
+            latency_ticks: (1, 1),
+            resend_ticks: Some(100),
+        };
+        let mut net = VirtualNetwork::new(7, config);
+        let a = net.register_device();
+        let b = net.register_device();
+        for i in 0..50 {
+            net.send(a, b, ping(&i.to_string())).unwrap();
+        }
+        let arrivals: Vec<u64> = std::iter::from_fn(|| net.step()).map(|d| d.at).collect();
+        assert_eq!(arrivals.len(), 50);
+        assert!(arrivals.iter().any(|at| *at > 100));
+
+        net.partition(a, b);
+        net.send(a, b, ping("cut")).unwrap();
+        assert!(net.step().is_none());
     }
 
     #[test]
@@ -273,6 +312,7 @@ mod tests {
                 NetworkConfig {
                     loss_rate: 0.3,
                     latency_ticks: (1, 10),
+                    resend_ticks: None,
                 },
             );
             let a = net.register_device();
