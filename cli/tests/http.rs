@@ -57,7 +57,7 @@ fn local_endpoint_needs_the_token_and_answers_like_openai() {
         command
     };
     assert!(run(&["init"]).status().unwrap().success());
-    let _hub = Hub(
+    let hub = Hub(
         run(&["hub", "start", "--http-port", "0"]).spawn().unwrap(),
         home.clone(),
     );
@@ -104,4 +104,29 @@ fn local_endpoint_needs_the_token_and_answers_like_openai() {
         r#"{"model":"x","messages":[]}"#,
     );
     assert!(unknown.starts_with("HTTP/1.1 404"), "{unknown}");
+
+    // The same token after a restart, so tools keep working.
+    drop(hub);
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::write(home.join("local-endpoint"), &file).unwrap();
+    assert!(run(&["init"]).status().unwrap().success());
+    let _hub = Hub(
+        run(&["hub", "start", "--http-port", "0"]).spawn().unwrap(),
+        home.clone(),
+    );
+    let deadline = std::time::Instant::now() + Duration::from_secs(20);
+    let (url, kept) = loop {
+        let again = wait_for(&home.join("local-endpoint"));
+        if let Some((url, kept)) = again.trim_end().split_once('\n') {
+            if again != file {
+                break (url.to_string(), kept.to_string());
+            }
+        }
+        assert!(std::time::Instant::now() < deadline, "not restarted");
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    assert_eq!(kept, token);
+    let address = url.trim_start_matches("http://").trim_end_matches("/v1");
+    let models = send(address, "GET", "/v1/models", token, "");
+    assert!(models.starts_with("HTTP/1.1 200"), "{models}");
 }

@@ -22,6 +22,8 @@ use uuid::Uuid;
 
 use maul_client::rfc3339::unix_now_secs;
 
+use crate::store::{Store, StoreError};
+
 /// Who local requests count as, for quotas.
 const LOCAL_CALLER: &str = "local";
 
@@ -31,6 +33,25 @@ pub struct Api {
     pub model: Arc<str>,
     pub token: Arc<str>,
     pub rate_per_min: u32,
+}
+
+/// Writes `<home>/local-endpoint` (the URL, then the token) and returns the
+/// token. A token from an earlier start is kept, so tools set up with it keep
+/// working; delete the file to get a new one.
+pub fn publish(store: &Store, url: &str) -> Result<String, StoreError> {
+    let path = store.dir().join("local-endpoint");
+    let earlier = std::fs::read_to_string(&path).ok().and_then(|file| {
+        let token = file.lines().nth(1)?.to_string();
+        let valid = token.len() == 64 && token.bytes().all(|b| b.is_ascii_hexdigit());
+        valid.then_some(token)
+    });
+    let token = earlier.unwrap_or_else(|| {
+        // Random bytes, from the same generator as node keys.
+        data_encoding::HEXLOWER.encode(&iroh::SecretKey::generate().to_bytes())
+    });
+    store.write_private(&path, format!("{url}\n{token}\n").as_bytes())?;
+    println!("Local API: {url} (token in {})", path.display());
+    Ok(token)
 }
 
 /// Binds the endpoint on loopback. Port 0 picks a free one.
@@ -144,7 +165,7 @@ fn start(api: Api, body: Value) -> Result<Running, maul_proto::Error> {
     };
     let limits = QuotaLimits {
         rate_per_min: Some(api.rate_per_min),
-        daily_seconds: None,
+        ..Default::default()
     };
     let id = api.scheduler.submit(
         infer,

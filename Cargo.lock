@@ -2421,6 +2421,9 @@ dependencies = [
 [[package]]
 name = "maul-quota"
 version = "0.1.0"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "maul-router"

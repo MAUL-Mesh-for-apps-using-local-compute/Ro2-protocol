@@ -8,7 +8,9 @@ use maul_proto::Platform;
 
 use maul::discovery;
 use maul::store::Store;
-use maul::{chat, conformance, devices, hub, identity, paired, pairing, presence, route, serve};
+use maul::{
+    chat, conformance, devices, guests, hub, identity, paired, pairing, presence, route, serve,
+};
 
 #[derive(Parser)]
 #[command(name = "maul", about = "The Rule of Two reference CLI")]
@@ -83,8 +85,22 @@ enum Command {
 
 #[derive(Subcommand)]
 enum HubAction {
-    /// Lists the devices this hub has paired with.
+    /// Lists the devices this hub has paired with, and what they used.
     Devices,
+    /// Makes a link that lets another person use this hub, within limits.
+    /// Guests cannot use tools. Run it while the hub is running.
+    Invite {
+        /// Your name for the guest.
+        name: String,
+        #[arg(long, default_value_t = 100)]
+        requests_per_day: u32,
+        /// Also limit how long the model may work for them each day.
+        #[arg(long)]
+        minutes_per_day: Option<u32>,
+        /// Days until access ends.
+        #[arg(long, default_value_t = 7, value_parser = clap::value_parser!(u32).range(1..=365))]
+        days: u32,
+    },
     /// Stops a paired device's pass from working, at once.
     Revoke { device_id: String },
     /// Starts serving (foreground).
@@ -204,6 +220,15 @@ fn main() -> anyhow::Result<()> {
                 advertise: !no_advertise,
             },
         )),
+        Command::Hub {
+            action:
+                HubAction::Invite {
+                    name,
+                    requests_per_day,
+                    minutes_per_day,
+                    days,
+                },
+        } => guests::cmd_invite(&store, &name, requests_per_day, minutes_per_day, days),
         Command::Hub {
             action: HubAction::Devices,
         } => paired::cmd_devices(&store),

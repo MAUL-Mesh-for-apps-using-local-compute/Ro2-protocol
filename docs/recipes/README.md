@@ -7,7 +7,7 @@ maul hub start --http-port 8765 --model /path/to/model.gguf
 ```
 
 The URL and token are in `~/.maul/local-endpoint` (two lines). The token
-changes every time the hub starts.
+stays the same across restarts; delete the file and restart for a new one.
 
 ## Serving a model you already run
 
@@ -32,6 +32,26 @@ maul hub start --engine-url http://127.0.0.1:11434/v1 --engine-model llama3.2:3b
 - Ollama's cloud models are refused by name, because prompts would leave the
   machine. `OLLAMA_NO_CLOUD=1` turns them off in Ollama itself.
 - The hub does not protect the engine's own port. Keep it on loopback.
+
+## Letting someone else use your hub
+
+While the hub runs:
+
+```sh
+maul hub invite Asha --requests-per-day 50 --minutes-per-day 30 --days 14
+```
+
+Send Asha the link it prints within 5 minutes, then allow the request on the
+hub. `maul hub devices` shows what each device used, never what was asked.
+`maul hub revoke <device id>` ends access, including a reply in progress.
+
+- Days start at midnight UTC. One guest's reply runs at a time unless the hub
+  has `--parallel` 3 or more; the others wait up to two minutes.
+- Guests cannot use tools, so coding agents will not work for them.
+- The guest must be able to reach the hub: the same network, or a relay
+  (`--relay`).
+- Pairing changes the guest's identity. Someone who runs a hub of their own
+  should use another folder: `maul --home ~/.maul-asha pair '<link>'`.
 
 ## Scripts (tested)
 

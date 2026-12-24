@@ -2,7 +2,7 @@
 //! lives for five minutes, at most five failed proofs per minute, and an
 //! approval callback. Time is passed in as `now_ms`.
 
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::sync::Mutex;
 
 use data_encoding::{BASE32_NOPAD, BASE64};
@@ -57,8 +57,23 @@ struct Code {
 
 #[derive(Default)]
 struct State {
+    /// The hub's own code, from [`PairingHost::new_code`].
     code: Option<Code>,
+    /// Codes made elsewhere, from [`PairingHost::offer_code`].
+    offered: Vec<Code>,
+    /// Offered codes that were used, so offering one again does nothing.
+    spent: HashSet<String>,
     failures: VecDeque<u64>,
+}
+
+/// A random 128-bit pairing code in base32.
+///
+/// ```
+/// assert_eq!(maul_hub::random_code().len(), 26);
+/// ```
+pub fn random_code() -> String {
+    let bytes: [u8; 16] = rand::random();
+    BASE32_NOPAD.encode(&bytes)
 }
 
 /// The hub's pairing state.
@@ -86,8 +101,7 @@ impl PairingHost {
     /// assert_ne!(host.new_code(0), host.new_code(0));
     /// ```
     pub fn new_code(&self, now_ms: u64) -> String {
-        let bytes: [u8; 16] = rand::random();
-        let value = BASE32_NOPAD.encode(&bytes);
+        let value = random_code();
         self.state().code = Some(Code {
             value: value.clone(),
             expires_at_ms: now_ms + CODE_TTL_MS,
@@ -95,10 +109,40 @@ impl PairingHost {
         value
     }
 
+    /// Accepts a code made with [`random_code`] until `expires_at_ms`, and
+    /// for at most [`CODE_TTL_MS`]. A code that was already used stays used.
+    ///
+    /// ```
+    /// let host = maul_hub::PairingHost::default();
+    /// let code = maul_hub::random_code();
+    /// host.offer_code(&code, 1_000, 0);
+    /// assert!(host.is_outstanding(&code, 999));
+    /// assert!(!host.is_outstanding(&code, 1_000));
+    /// ```
+    pub fn offer_code(&self, code: &str, expires_at_ms: u64, now_ms: u64) {
+        let mut state = self.state();
+        if state.spent.contains(code) || state.offered.iter().any(|c| c.value == code) {
+            return;
+        }
+        state.offered.push(Code {
+            value: code.to_string(),
+            expires_at_ms: expires_at_ms.min(now_ms + CODE_TTL_MS),
+        });
+    }
+
+    /// Whether `code` can still be used to pair.
+    pub fn is_outstanding(&self, code: &str, now_ms: u64) -> bool {
+        let state = self.state();
+        let found = state.code.iter().chain(&state.offered);
+        found
+            .filter(|c| c.value == code)
+            .any(|c| now_ms < c.expires_at_ms)
+    }
+
     /// Checks the rate limit and proof, and destroys the code on success,
     /// so no second request can use it even while the first one waits for
-    /// approval.
-    fn consume(&self, attempt: &PairingAttempt<'_>, now_ms: u64) -> Result<(), PairingError> {
+    /// approval. Returns the code that was used.
+    fn consume(&self, attempt: &PairingAttempt<'_>, now_ms: u64) -> Result<String, PairingError> {
         let mut state = self.state();
         while state
             .failures
@@ -113,32 +157,38 @@ impl PairingHost {
                 retry_after_ms: (oldest + FAILURE_WINDOW_MS).saturating_sub(now_ms),
             });
         }
-        if state
-            .code
-            .as_ref()
-            .is_some_and(|code| now_ms >= code.expires_at_ms)
-        {
-            state.code = None;
-        }
-        let outcome = match &state.code {
-            None => Err(PairingError::NoActiveCode),
-            Some(code) => BASE64
+        state.code = state.code.take().filter(|c| now_ms < c.expires_at_ms);
+        state.offered.retain(|c| now_ms < c.expires_at_ms);
+        let outcome = if state.code.is_none() && state.offered.is_empty() {
+            Err(PairingError::NoActiveCode)
+        } else {
+            BASE64
                 .decode(attempt.proof.as_bytes())
                 .ok()
-                .filter(|proof| verify_pairing_proof(&code.value, attempt.device_cert, proof))
-                .map(|_| ())
-                .ok_or(PairingError::BadProof),
+                .and_then(|proof| {
+                    let codes = state.code.iter().chain(&state.offered);
+                    codes
+                        .map(|code| &code.value)
+                        .find(|code| verify_pairing_proof(code, attempt.device_cert, &proof))
+                        .cloned()
+                })
+                .ok_or(PairingError::BadProof)
         };
-        match outcome {
-            Ok(()) => state.code = None,
+        match &outcome {
+            Ok(used) => {
+                state.code = state.code.take().filter(|c| c.value != *used);
+                state.offered.retain(|c| c.value != *used);
+                state.spent.insert(used.clone());
+            }
             Err(_) => state.failures.push_back(now_ms),
         }
         outcome
     }
 
     /// Decides one request. `approve` is asked only after the proof and
-    /// certificate check out, and may block on a person. On success the
-    /// returned certificate still needs the owner's signature.
+    /// certificate check out, and may block on a person; it is told which
+    /// code was used. On success the returned certificate still needs the
+    /// owner's signature.
     ///
     /// ```
     /// # use maul_hub::{PairingAttempt, PairingError, PairingHost};
@@ -146,15 +196,15 @@ impl PairingHost {
     /// let attempt = PairingAttempt {
     ///     device_cert: "", proof: "", remote_node_id: "n", owner_id: "o_1",
     /// };
-    /// assert_eq!(host.decide(&attempt, 0, |_| true), Err(PairingError::NoActiveCode));
+    /// assert_eq!(host.decide(&attempt, 0, |_, _| true), Err(PairingError::NoActiveCode));
     /// ```
     pub fn decide(
         &self,
         attempt: &PairingAttempt<'_>,
         now_ms: u64,
-        approve: impl FnOnce(&DeviceCert) -> bool,
+        approve: impl FnOnce(&DeviceCert, &str) -> bool,
     ) -> Result<DeviceCert, PairingError> {
-        self.consume(attempt, now_ms)?;
+        let code = self.consume(attempt, now_ms)?;
         let cert: DeviceCert = BASE64
             .decode(attempt.device_cert.as_bytes())
             .ok()
@@ -167,7 +217,7 @@ impl PairingHost {
         if cert.owner_id != attempt.owner_id {
             return Err(PairingError::BadCert("not made for this hub's owner"));
         }
-        if !approve(&cert) {
+        if !approve(&cert, &code) {
             return Err(PairingError::Denied);
         }
         Ok(cert)

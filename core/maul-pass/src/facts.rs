@@ -60,6 +60,9 @@ pub struct PassFacts {
     pub model_allow: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rate_per_min: Option<u32>,
+    /// Requests per UTC day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub daily_requests: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub daily_seconds: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -124,6 +127,9 @@ impl PassFacts {
         if let Some(rate_per_min) = self.rate_per_min {
             push_fact(&mut src, "rate_per_min", &rate_per_min.to_string());
         }
+        if let Some(daily_requests) = self.daily_requests {
+            push_fact(&mut src, "daily_requests", &daily_requests.to_string());
+        }
         if let Some(daily_seconds) = self.daily_seconds {
             push_fact(&mut src, "daily_seconds", &daily_seconds.to_string());
         }
@@ -178,6 +184,7 @@ mod tests {
             expires: "2027-01-01T00:00:00Z".into(),
             model_allow: None,
             rate_per_min: None,
+            daily_requests: None,
             daily_seconds: None,
             tools: None,
             app_id: None,
@@ -196,6 +203,7 @@ mod tests {
             expires: "2027-01-01T00:00:00Z".into(),
             model_allow: None,
             rate_per_min: None,
+            daily_requests: None,
             daily_seconds: None,
             tools: None,
             app_id: None,

@@ -151,7 +151,7 @@ A full product built on Rule of Two will likely add things this repo deliberatel
 | Impersonating a device | Node key must match a certificate signed by a trusted owner root; hardware-backed device keys where available. **Not yet:** the reference CLI and SDKs hold software keys |
 | Stolen device | Revocation from any other reachable device; passes expire; device key needs device unlock. **Not yet:** only the hub can revoke, and unlock is not enforced |
 | Malicious app on a paired device | App passes per bundle/package ID, per-app quotas, user consent, visible usage. **Not yet** |
-| Guest abusing a hub | Guest passes: model allow-list, rate and daily limits, no tools, isolated scheduler lane, one-tap revoke. **Not yet:** the hub library enforces guest limits, but there is no way to invite a guest |
+| Guest abusing a hub | Guest passes: model allow-list, rate and daily limits, no tools, isolated scheduler lane, one-tap revoke, which also stops a reply in progress. **Not yet:** the model allow-list (the reference hub serves one model) |
 | Prompt injection via tool output | SDKs mark tool outputs as untrusted; docs and helpers for confirmation of high-risk actions. **Not yet** |
 | A compromised sync/relay layer (if a deployment adds one) | Must never be able to read prompts or pass contents, and must never be able to mint passes (no owner root keys) — it can only deny service |
 | Malicious model files | Checksummed model config; models run in llama.cpp/MLX without code execution; no pickle formats |

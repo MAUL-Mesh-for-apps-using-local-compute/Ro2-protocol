@@ -33,7 +33,7 @@ fn decide(
         remote_node_id: "node",
         owner_id: "o_hub",
     };
-    host.decide(&attempt, now_ms, |_| approve).map(|_| ())
+    host.decide(&attempt, now_ms, |_, _| approve).map(|_| ())
 }
 
 #[test]
@@ -120,4 +120,26 @@ fn certs_for_another_connection_or_owner_are_refused_without_asking() {
             Err(PairingError::BadCert(_))
         ));
     }
+}
+
+#[test]
+fn an_offered_code_works_once_beside_the_hubs_own_and_names_itself() {
+    let host = PairingHost::default();
+    let cert = cert("node", "o_hub");
+    let own = host.new_code(0);
+    let guest = maul_hub::random_code();
+    host.offer_code(&guest, u64::MAX, 0);
+    assert!(!host.is_outstanding(&guest, CODE_TTL_MS), "capped");
+
+    assert_eq!(
+        decide(&host, &guest, &cert, 1, false),
+        Err(PairingError::Denied)
+    );
+    assert!(!host.is_outstanding(&guest, 1));
+    host.offer_code(&guest, u64::MAX, 1);
+    assert_eq!(
+        decide(&host, &guest, &cert, 2, true),
+        Err(PairingError::BadProof)
+    );
+    assert_eq!(decide(&host, &own, &cert, 3, true), Ok(()));
 }

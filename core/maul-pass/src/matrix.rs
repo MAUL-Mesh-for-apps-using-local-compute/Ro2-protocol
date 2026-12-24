@@ -23,6 +23,7 @@ mod tests {
             expires: expires.into(),
             model_allow: None,
             rate_per_min: None,
+            daily_requests: None,
             daily_seconds: None,
             tools: None,
             app_id: None,

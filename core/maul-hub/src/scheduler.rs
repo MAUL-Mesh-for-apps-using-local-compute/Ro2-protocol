@@ -5,10 +5,11 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
+use std::time::Instant;
 
 use maul_proto::common::ErrorCode;
 use maul_proto::{Error as ProtoError, Infer, V1};
-use maul_quota::{QuotaDecision, QuotaTracker};
+use maul_quota::{QuotaDecision, QuotaLimits, QuotaTracker, Usage};
 use uuid::Uuid;
 
 use crate::backend::{Backend, BackendOutcome};
@@ -19,14 +20,6 @@ pub struct SchedulerConfig {
     pub guest_concurrency: u32,
 }
 
-/// Per-request quota limits, taken from the connecting pass's facts
-/// (`PassFacts::rate_per_min`/`daily_seconds`, per `PROTOCOL.md` §5).
-#[derive(Debug, Clone, Copy, Default)]
-pub struct QuotaLimits {
-    pub rate_per_min: Option<u32>,
-    pub daily_seconds: Option<u32>,
-}
-
 struct InFlight {
     cancelled: Arc<AtomicBool>,
     handle: JoinHandle<()>,
@@ -34,7 +27,7 @@ struct InFlight {
 
 pub struct Scheduler<B: Backend + 'static> {
     lanes: Arc<Mutex<LaneScheduler>>,
-    quota: Mutex<QuotaTracker>,
+    quota: Arc<Mutex<QuotaTracker>>,
     backend: Arc<B>,
     in_flight: Mutex<HashMap<Uuid, InFlight>>,
 }
@@ -60,11 +53,12 @@ fn scheduler_error(
 /// doc comment), so this scope is enforced here instead, before the
 /// request ever reaches a backend.
 fn requests_tools(infer: &Infer) -> bool {
-    infer
-        .body
-        .get("tools")
-        .and_then(|tools| tools.as_array())
-        .is_some_and(|tools| !tools.is_empty())
+    // `functions` is the API's older name for `tools`.
+    ["tools", "functions"].iter().any(|key| {
+        let asked = infer.body.get(key);
+        asked
+            .is_some_and(|tools| !tools.is_null() && tools.as_array().is_none_or(|t| !t.is_empty()))
+    })
 }
 
 impl<B: Backend + 'static> Scheduler<B> {
@@ -74,10 +68,20 @@ impl<B: Backend + 'static> Scheduler<B> {
                 config.total_concurrency,
                 config.guest_concurrency,
             ))),
-            quota: Mutex::new(QuotaTracker::new()),
+            quota: Arc::new(Mutex::new(QuotaTracker::new())),
             backend,
             in_flight: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// Continues from usage saved earlier. Call before the first request.
+    pub fn restore_usage(&self, usage: HashMap<String, Usage>) {
+        *self.quota.lock().unwrap() = QuotaTracker::restore(usage);
+    }
+
+    /// What each pass has used, by pass ID.
+    pub fn usage(&self) -> HashMap<String, Usage> {
+        self.quota.lock().unwrap().snapshot()
     }
 
     /// Admits and starts `infer` on a background thread, or returns an
@@ -107,27 +111,28 @@ impl<B: Backend + 'static> Scheduler<B> {
             ));
         }
 
-        let decision = self.quota.lock().unwrap().check_and_record(
-            pass_id,
-            now_ms,
-            limits.rate_per_min,
-            limits.daily_seconds,
-        );
-        if let QuotaDecision::Exceeded { retry_after_ms } = decision {
-            return Err(scheduler_error(
-                request_id,
-                ErrorCode::QuotaExceeded,
-                "quota exceeded",
-                Some(retry_after_ms),
-            ));
-        }
-
         if !self.lanes.lock().unwrap().try_admit(lane) {
             return Err(scheduler_error(
                 request_id,
                 ErrorCode::Overloaded,
                 "no scheduler capacity available",
                 None,
+            ));
+        }
+
+        // After admission, so a request turned away for capacity costs nothing.
+        let decision = self
+            .quota
+            .lock()
+            .unwrap()
+            .check_and_record(pass_id, now_ms, limits);
+        if let QuotaDecision::Exceeded { retry_after_ms } = decision {
+            self.lanes.lock().unwrap().release(lane);
+            return Err(scheduler_error(
+                request_id,
+                ErrorCode::QuotaExceeded,
+                "quota exceeded",
+                Some(retry_after_ms),
             ));
         }
 
@@ -140,9 +145,25 @@ impl<B: Backend + 'static> Scheduler<B> {
         let cancelled_for_thread = Arc::clone(&cancelled);
         let backend = Arc::clone(&self.backend);
         let lanes = Arc::clone(&self.lanes);
+        let quota = Arc::clone(&self.quota);
+        let pass_id = pass_id.to_string();
         let handle = std::thread::spawn(move || {
             let mut emit = |delta: maul_proto::Delta| on_delta(delta);
+            let started = Instant::now();
             let outcome = backend.run(&infer, &mut emit, &cancelled_for_thread);
+            let took = started.elapsed();
+            let tokens = match &outcome {
+                BackendOutcome::Done {
+                    completion_tokens, ..
+                } => *completion_tokens,
+                _ => 0,
+            };
+            quota.lock().unwrap().record_usage(
+                &pass_id,
+                now_ms + took.as_millis() as u64,
+                took.as_secs_f64(),
+                tokens,
+            );
             lanes.lock().unwrap().release(lane);
             on_finish(outcome);
         });

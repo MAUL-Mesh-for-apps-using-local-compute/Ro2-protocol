@@ -5,6 +5,7 @@ pub mod chat;
 pub mod conformance;
 pub mod devices;
 pub mod discovery;
+pub mod guests;
 pub mod http;
 pub mod hub;
 pub mod identity;
