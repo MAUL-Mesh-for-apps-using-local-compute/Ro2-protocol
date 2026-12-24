@@ -55,6 +55,7 @@ fn scheduling_overhead_p95_is_under_5ms() {
                     infer,
                     "device",
                     Lane::Owner,
+                    true,
                     n,
                     QuotaLimits::default(),
                     |_| {},

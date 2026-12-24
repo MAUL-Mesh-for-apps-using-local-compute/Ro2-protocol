@@ -34,7 +34,7 @@ as `Authorization: Bearer <token>`:
 | Request | Body | Reply |
 | --- | --- | --- |
 | `GET /api/status` | | `ready`, the `request` waiting for an answer, `devices` with their `usage` |
-| `POST /api/invite` | `{"guest": {"name", "requests_per_day", "minutes_per_day", "days"}}`, or `{}` for your own device | `link` |
+| `POST /api/invite` | `{"guest": {"name", "requests_per_day", "minutes_per_day", "days", "tools"}}`, or `{}` for your own device | `link` |
 | `POST /api/answer` | `{"device_id", "allow"}` | `{}` |
 | `POST /api/revoke` | `{"device_id"}` | `{}` |
 

@@ -281,6 +281,8 @@ struct GuestBody {
     requests_per_day: u32,
     minutes_per_day: Option<u32>,
     days: u32,
+    #[serde(default)]
+    tools: bool,
 }
 
 async fn api_invite(
@@ -288,9 +290,15 @@ async fn api_invite(
     State(web): State<Web>,
     Json(body): Json<InviteBody>,
 ) -> Response {
-    let terms = body
-        .guest
-        .map(|g| guests::GuestTerms::new(&g.name, g.requests_per_day, g.minutes_per_day, g.days));
+    let terms = body.guest.map(|g| {
+        guests::GuestTerms::new(
+            &g.name,
+            g.requests_per_day,
+            g.minutes_per_day,
+            g.days,
+            g.tools,
+        )
+    });
     let link = terms
         .transpose()
         .and_then(|terms| guests::invite(&web.store, terms));

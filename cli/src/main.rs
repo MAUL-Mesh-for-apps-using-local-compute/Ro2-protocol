@@ -88,7 +88,7 @@ enum HubAction {
     /// Lists the devices this hub has paired with, and what they used.
     Devices,
     /// Makes a link that lets another person use this hub, within limits.
-    /// Guests cannot use tools. Run it while the hub is running.
+    /// Run it while the hub is running.
     Invite {
         /// Your name for the guest.
         name: String,
@@ -100,6 +100,10 @@ enum HubAction {
         /// Days until access ends.
         #[arg(long, default_value_t = 7, value_parser = clap::value_parser!(u32).range(1..=365))]
         days: u32,
+        /// Let them use tools, as coding agents need. Tools run on their
+        /// machine, not on this one.
+        #[arg(long)]
+        tools: bool,
     },
     /// Stops a paired device's pass from working, at once.
     Revoke { device_id: String },
@@ -227,8 +231,16 @@ fn main() -> anyhow::Result<()> {
                     requests_per_day,
                     minutes_per_day,
                     days,
+                    tools,
                 },
-        } => guests::cmd_invite(&store, &name, requests_per_day, minutes_per_day, days),
+        } => guests::cmd_invite(
+            &store,
+            &name,
+            requests_per_day,
+            minutes_per_day,
+            days,
+            tools,
+        ),
         Command::Hub {
             action: HubAction::Devices,
         } => paired::cmd_devices(&store),

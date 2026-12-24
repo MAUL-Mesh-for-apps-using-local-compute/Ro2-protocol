@@ -549,6 +549,7 @@ pub fn printable(name: &str) -> String {
 /// including a closed stdin.
 fn ask(cert: &DeviceCert, guest: Option<&GuestTerms>) -> bool {
     let access = match guest {
+        Some(terms) if terms.tools => format!("as your guest {}, with tools", terms.name),
         Some(terms) => format!("as your guest {}", terms.name),
         None => "with full access".to_string(),
     };
@@ -667,8 +668,8 @@ async fn handle_pair_request(
         daily_requests: guest.as_ref().and_then(|terms| terms.daily_requests),
         daily_seconds: guest.as_ref().and_then(|terms| terms.daily_seconds),
         tools: Some(match guest {
-            Some(_) => Tools::None,
-            None => Tools::All,
+            Some(terms) if !terms.tools => Tools::None,
+            _ => Tools::All,
         }),
         app_id: None,
     };
@@ -765,6 +766,7 @@ async fn handle_infer(
         } else {
             Lane::Owner
         },
+        device.guest.as_ref().is_none_or(|terms| terms.tools),
         unix_now_secs() * 1000,
         limits(&device),
         on_delta,

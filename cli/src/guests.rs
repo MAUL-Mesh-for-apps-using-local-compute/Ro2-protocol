@@ -14,13 +14,17 @@ use crate::hub::printable;
 use crate::paired::Paired;
 use crate::store::{Store, StoreError};
 
-/// What a guest may do. Always without tools.
+/// What a guest may do.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GuestTerms {
     /// The owner's name for the guest, not one the guest chose.
     pub name: String,
     pub daily_requests: Option<u32>,
     pub daily_seconds: Option<u32>,
+    /// Let the model ask the guest's own programs to act, as coding agents
+    /// need. They run on the guest's machine, never on the hub.
+    #[serde(default)]
+    pub tools: bool,
     /// When access ends, in seconds since 1970.
     pub expires_at: u64,
 }
@@ -95,6 +99,7 @@ impl GuestTerms {
         requests_per_day: u32,
         minutes_per_day: Option<u32>,
         days: u32,
+        tools: bool,
     ) -> anyhow::Result<Self> {
         let name = printable(name);
         anyhow::ensure!(!name.trim().is_empty(), "the guest needs a name");
@@ -103,6 +108,7 @@ impl GuestTerms {
             name,
             daily_requests: Some(requests_per_day),
             daily_seconds: minutes_per_day.map(|minutes| minutes.saturating_mul(60)),
+            tools,
             expires_at: unix_now_secs() + u64::from(days) * 24 * 60 * 60,
         })
     }
@@ -114,8 +120,9 @@ pub fn cmd_invite(
     requests_per_day: u32,
     minutes_per_day: Option<u32>,
     days: u32,
+    tools: bool,
 ) -> anyhow::Result<()> {
-    let terms = GuestTerms::new(name, requests_per_day, minutes_per_day, days)?;
+    let terms = GuestTerms::new(name, requests_per_day, minutes_per_day, days, tools)?;
     println!(
         "Send this to {}. It works once, within 5 minutes, while the hub runs:",
         terms.name
@@ -155,7 +162,11 @@ pub fn describe(device: &Paired, usage: Option<&Usage>) -> String {
     let access = match guest {
         _ if device.revoked => "revoked".to_string(),
         Some(terms) if terms.expires_at <= now => "guest, ended".to_string(),
-        Some(terms) => format!("guest until {}", format_unix_secs(terms.expires_at)),
+        Some(terms) => format!(
+            "guest{} until {}",
+            if terms.tools { " with tools" } else { "" },
+            format_unix_secs(terms.expires_at)
+        ),
         None => "full access".to_string(),
     };
     format!(

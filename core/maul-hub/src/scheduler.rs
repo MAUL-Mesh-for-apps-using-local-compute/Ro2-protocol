@@ -47,8 +47,8 @@ fn scheduler_error(
     }
 }
 
-/// Whether `infer`'s request body asks for tool use — not permitted on a
-/// guest pass (`ARCHITECTURE.md` §7's "no tools"). `maul-pass`'s
+/// Whether `infer`'s request body asks for tool use, which a guest pass
+/// permits only if the owner chose so (`ARCHITECTURE.md` §7). `maul-pass`'s
 /// `PassFacts::tools` fact carries no Datalog check of its own (see its
 /// doc comment), so this scope is enforced here instead, before the
 /// request ever reaches a backend.
@@ -85,7 +85,7 @@ impl<B: Backend + 'static> Scheduler<B> {
     }
 
     /// Admits and starts `infer` on a background thread, or returns an
-    /// error frame immediately if the guest scope, quota, or lane
+    /// error frame immediately if it asks for tools without `tools`, or the quota, or lane
     /// concurrency rejects it. `on_delta` is called (on the background
     /// thread) for every streamed delta, and `on_finish` once, with the
     /// backend's terminal outcome.
@@ -95,6 +95,7 @@ impl<B: Backend + 'static> Scheduler<B> {
         infer: Infer,
         pass_id: &str,
         lane: Lane,
+        tools: bool,
         now_ms: u64,
         limits: QuotaLimits,
         mut on_delta: impl FnMut(maul_proto::Delta) + Send + 'static,
@@ -102,11 +103,11 @@ impl<B: Backend + 'static> Scheduler<B> {
     ) -> Result<Uuid, ProtoError> {
         let request_id = infer.request_id;
 
-        if lane == Lane::Guest && requests_tools(&infer) {
+        if !tools && requests_tools(&infer) {
             return Err(scheduler_error(
                 request_id,
                 ErrorCode::Unauthorized,
-                "guest passes cannot request tool use",
+                "this pass does not allow tools",
                 None,
             ));
         }

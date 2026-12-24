@@ -47,7 +47,8 @@ hub. `maul hub devices` shows what each device used, never what was asked.
 
 - Days start at midnight UTC. One guest's reply runs at a time unless the hub
   has `--parallel` 3 or more; the others wait up to two minutes.
-- Guests cannot use tools, so coding agents will not work for them.
+- Guests cannot use tools unless you add `--tools`, which coding agents need.
+  Tools run on the guest's machine, not on yours.
 - The guest must be able to reach the hub: the same network, or a relay
   (`--relay`).
 - Pairing changes the guest's identity. Someone who runs a hub of their own

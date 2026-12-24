@@ -120,9 +120,9 @@ fn answer(mut stream: TcpStream) {
     let _ = write!(stream, "{end}\n\ndata: [DONE]\n\n");
 }
 
-async fn guest(home: &Path, name: &str) -> (Identity, KnownHub) {
-    let mut identity = Identity::generate(name, Platform::Linux);
-    let hub = pair(&mut identity, &invite(home, &[name])).await.unwrap();
+async fn guest(home: &Path, args: &[&str]) -> (Identity, KnownHub) {
+    let mut identity = Identity::generate("Guest", Platform::Linux);
+    let hub = pair(&mut identity, &invite(home, args)).await.unwrap();
     (identity, hub)
 }
 
@@ -213,12 +213,12 @@ fn a_guest_is_held_to_the_daily_limit_even_after_a_restart() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn guests_take_turns_get_no_tools_and_can_be_cut_off_mid_reply() {
+async fn guests_take_turns_get_tools_only_if_allowed_and_can_be_cut_off_mid_reply() {
     let home = scratch("turns");
     let engine = slow_engine();
     let _hub = start_hub(&home, &["--engine-url", &engine]);
-    let first = guest(&home, "First").await;
-    let second = guest(&home, "Second").await;
+    let first = guest(&home, &["First"]).await;
+    let second = guest(&home, &["Second", "--tools"]).await;
 
     let ((one, no_error), (two, nor_here)) =
         tokio::join!(ask(&first, says("short")), ask(&second, says("short")));
@@ -230,8 +230,10 @@ async fn guests_take_turns_get_no_tools_and_can_be_cut_off_mid_reply() {
 
     let mut with_tools = says("short");
     with_tools["tools"] = serde_json::json!([{"type": "function"}]);
-    let (_, error) = ask(&first, with_tools).await;
+    let (_, error) = ask(&first, with_tools.clone()).await;
     assert_eq!(code(&error), Some(ErrorCode::Unauthorized), "{error:?}");
+    let (heard, error) = ask(&second, with_tools).await;
+    assert!(error.is_none() && !heard.is_empty(), "{error:?}");
 
     let device_id = first.0.device_id.clone();
     let revoke_home = home.clone();

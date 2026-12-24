@@ -108,7 +108,7 @@ this repo neither bundles nor requires one.
 
 - **Backend manager:** starts, health-checks and restarts one or more backends on `127.0.0.1` random ports. Default backend: `llama-server`. Optional: a GPU (CUDA/Vulkan) or MLX backend. Never binds to non-loopback.
 - **Model config:** a small, explicit list of model files (id, source URL and checksum, size, quantization, context, capabilities) for conformance and benchmark testing — not a consumer-facing tiered catalog with RAM-based recommendations. Downloads are resumable with checksum verification.
-- **Scheduler:** per-backend concurrency limit; fair queue across devices and apps; a separate lane and quota for guest passes (no tools, can't starve the owner's lane); cancellation propagates to the backend.
+- **Scheduler:** per-backend concurrency limit; fair queue across devices and apps; a separate lane and quota for guest passes (no tools unless the owner allows them for that guest, can't starve the owner's lane); cancellation propagates to the backend.
 - **Local OpenAI-compatible endpoint:** `http://127.0.0.1:<port>/v1` for apps on the same machine and for scripts/IDEs/MCP clients, protected by a local token. No LAN exposure; remote access always goes through Rule of Two.
 - **Usage store:** per-day counters by device, app and model, kept locally. No prompt or output text stored.
 
@@ -151,7 +151,7 @@ A full product built on Rule of Two will likely add things this repo deliberatel
 | Impersonating a device | Node key must match a certificate signed by a trusted owner root; hardware-backed device keys where available. **Not yet:** the reference CLI and SDKs hold software keys |
 | Stolen device | Revocation from any other reachable device; passes expire; device key needs device unlock. **Not yet:** only the hub can revoke, and unlock is not enforced |
 | Malicious app on a paired device | App passes per bundle/package ID, per-app quotas, user consent, visible usage. **Not yet** |
-| Guest abusing a hub | Guest passes: model allow-list, rate and daily limits, no tools, isolated scheduler lane, one-tap revoke, which also stops a reply in progress. **Not yet:** the model allow-list (the reference hub serves one model) |
+| Guest abusing a hub | Guest passes: model allow-list, rate and daily limits, no tools unless the owner allows them for that guest (they run on the guest's machine, never the hub), isolated scheduler lane, one-tap revoke, which also stops a reply in progress. **Not yet:** the model allow-list (the reference hub serves one model) |
 | Prompt injection via tool output | SDKs mark tool outputs as untrusted; docs and helpers for confirmation of high-risk actions. **Not yet** |
 | A compromised sync/relay layer (if a deployment adds one) | Must never be able to read prompts or pass contents, and must never be able to mint passes (no owner root keys) — it can only deny service |
 | Malicious model files | Checksummed model config; models run in llama.cpp/MLX without code execution; no pickle formats |

@@ -171,6 +171,7 @@ fn start(api: Api, body: Value) -> Result<Running, maul_proto::Error> {
         infer,
         LOCAL_CALLER,
         Lane::Owner,
+        true,
         unix_now_secs() * 1000,
         limits,
         on_delta,
