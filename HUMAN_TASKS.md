@@ -68,3 +68,21 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
   1. Go to the repo's **Actions** tab → **Fuzz (nightly)** workflow.
   2. Either wait for the first scheduled run, or click **Run workflow** to trigger it immediately (it's also listed under `workflow_dispatch`).
   3. Confirm it goes green (no crash found in `cargo fuzz run frame_decode -- -max_total_time=600`). If it fails, the job uploads `fuzz/artifacts/` as a build artifact — download and paste the crashing input into a new issue or straight into the next session.
+
+## G6.1 benchmark: a fallback endpoint (costs money)
+
+Why: two of the three benchmark configurations compare against a cloud model.
+This repo supplies none, and running one spends money.
+
+1. Choose any OpenAI-compatible provider and model, and create an API key.
+2. In your own terminal (never paste the key into a chat or a file in the
+   repo), set `MAUL_BENCH_FALLBACK_URL` (ending in `/v1`),
+   `MAUL_BENCH_FALLBACK_KEY`, `MAUL_BENCH_FALLBACK_MODEL`,
+   `MAUL_BENCH_PRICE_IN`, `MAUL_BENCH_PRICE_OUT` (USD per million tokens) and
+   `MAUL_BENCH_PRICE_DATE`.
+3. Run `scripts/bench-hub.sh <model.gguf> 100`. That is at most 300 cases per
+   configuration sent to the provider.
+4. Tell me the path of the report it prints.
+
+Or tell me to skip it, and the report will keep saying "not run".
+

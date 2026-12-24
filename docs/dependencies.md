@@ -81,6 +81,8 @@ This table is updated every time a dependency is added, starting at gate G1.1.
 | `android/sdk` (tests only) | `org.testng:testng` | 7.11.0 | Apache-2.0 | Test runner; JUnit (EPL) is not allow-listed | G3.2 |
 | `scripts/recipes-test.sh` (tests only, not shipped) | `openai` (PyPI) | 1.x or 2.x | Apache-2.0 | Checks the local API with a real client | G3.6 |
 | `scripts/js-test.sh` (tests only, not shipped) | `typescript` (npm) | 5.9.3 | Apache-2.0 | Type-checks the published declarations | G3.4 |
+| `bench` | `reqwest`, `tokio`, `serde_json`, `anyhow` (all already in the graph) | as locked | MIT / MIT OR Apache-2.0 | Benchmark harness | G6.1 |
+| `scripts/fetch-bfcl.sh` (downloaded, not committed) | `gorilla-llm/Berkeley-Function-Calling-Leaderboard` dataset | Apache-2.0 | Tool-calling benchmark cases, pinned revision and SHA-256 | G6.1 |
 | Android build tools, not shipped | Android Gradle Plugin 9.5.3, `cargo-ndk` 4.1.2 | as listed | Apache-2.0; MIT OR Apache-2.0 | Build the AAR and native libraries | G3.2 |
 
 ## Non-Rust tooling dependencies

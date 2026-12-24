@@ -115,6 +115,8 @@ jobs:
         run: cargo test -p maul-hub --features llama-integration --test llama_backend -- --test-threads=1
         env:
           RO2_LLAMA_MODEL: ${{ runner.temp }}/model.gguf
+      - name: Benchmark harness smoke run (G6.1)
+        run: scripts/bench-hub.sh "${{ runner.temp }}/model.gguf" 3
 
   swift-package:
     name: swift package

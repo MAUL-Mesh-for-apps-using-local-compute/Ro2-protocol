@@ -1,0 +1,33 @@
+name: Benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Cases per category
+        default: "100"
+
+jobs:
+  bench:
+    name: hub_only with Granite 4.1 3B (CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install llama.cpp
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install llama.cpp
+          echo "RO2_LLAMA_SERVER=$(brew --prefix)/bin/llama-server" >> "$GITHUB_ENV"
+      - name: Fetch the reference model
+        run: scripts/fetch-models.sh "$RUNNER_TEMP/models"
+      - name: Run
+        env:
+          LIMIT: ${{ inputs.limit }}
+        run: scripts/bench-hub.sh "$RUNNER_TEMP"/models/*.gguf "$LIMIT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-report
+          path: bench/results/

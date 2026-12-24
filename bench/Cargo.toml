@@ -1,0 +1,21 @@
+[package]
+name = "maul-bench"
+description = "Rule of Two benchmark harness (GATES.md G6.1)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "bench"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0.100"
+maul-client = { version = "0.1.0", path = "../core/maul-client" }
+maul-proto = { version = "0.1.0", path = "../core/maul-proto" }
+maul-router = { version = "0.1.0", path = "../core/maul-router" }
+reqwest = { version = "0.13.5", features = ["json"] }
+serde_json = "1.0.157"
+tokio = { version = "1.54.2", features = ["rt", "macros", "time"] }
