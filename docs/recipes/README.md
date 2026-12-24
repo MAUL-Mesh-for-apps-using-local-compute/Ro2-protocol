@@ -22,7 +22,7 @@ Tools that accept an "OpenAI-compatible" provider should need only:
 | --- | --- |
 | Base URL | the first line of `local-endpoint` |
 | API key | the second line |
-| Model | `reference-model` |
+| Model | your model file's name without `.gguf`, or `auto` |
 
 No particular editor has been tried. An MCP client that takes a model
 provider uses the same settings; the hub is not an MCP server.

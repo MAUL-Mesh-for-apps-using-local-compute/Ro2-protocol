@@ -80,7 +80,14 @@ pub async fn cmd_serve(store: &Store, port: u16, until_stdin_closes: bool) -> an
     let identity = store.load_identity()?;
     let hub = store.load_hub()?;
     // Fail now, with a clear message, if the hub cannot be reached.
-    Session::connect(&identity, &hub).await?;
+    let session = Session::connect(&identity, &hub).await?;
+    let model: Arc<str> = session
+        .hello
+        .capabilities
+        .models
+        .first()
+        .map_or("auto", |model| model.id.as_str())
+        .into();
 
     let scheduler = Arc::new(Scheduler::new(
         SchedulerConfig {
@@ -103,7 +110,7 @@ pub async fn cmd_serve(store: &Store, port: u16, until_stdin_closes: bool) -> an
 
     let api = http::Api {
         scheduler,
-        model: crate::hub::MODEL_ID,
+        model,
         token: token.into(),
         // The hub applies the real limits to this device.
         rate_per_min: u32::MAX,

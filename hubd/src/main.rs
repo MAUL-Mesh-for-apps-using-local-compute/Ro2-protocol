@@ -15,7 +15,7 @@ use std::future::Future;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use maul::hub::{cmd_hub_start, Reach};
+use maul::hub::{cmd_hub_start, ModelOptions, Reach};
 use maul::store::Store;
 use maul_proto::Platform;
 use serde::Deserialize;
@@ -30,6 +30,10 @@ struct Config {
     /// A GGUF model; without one the hub echoes.
     model: Option<PathBuf>,
     llama_server: Option<PathBuf>,
+    /// Tokens of context per request (default 8192).
+    context: Option<u32>,
+    /// Requests generated at once (default 1).
+    parallel: Option<u32>,
     relay: Option<String>,
     /// Announce the hub on the local network (default true).
     advertise: Option<bool>,
@@ -87,8 +91,12 @@ fn serve(config: Config, stop: impl Future<Output = ()>) -> anyhow::Result<()> {
         cmd_hub_start(
             &store,
             name,
-            config.model,
-            config.llama_server,
+            ModelOptions {
+                path: config.model,
+                llama_server: config.llama_server,
+                context_tokens: config.context.unwrap_or(8192),
+                parallel: config.parallel.unwrap_or(1),
+            },
             approve,
             config.http_port,
             reach,

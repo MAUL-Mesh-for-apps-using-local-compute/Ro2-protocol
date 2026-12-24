@@ -91,7 +91,7 @@ GPU also works, but costs money.
 2. In this repo: `scripts/fetch-models.sh ~/.cache/ro2-models`
 3. Run:
    ```sh
-   LLAMA_ARG_CTX_SIZE=4096 RO2_TOOL_TEST=1 \
+   RO2_TOOL_TEST=1 \
    RO2_LLAMA_SERVER=/path/to/llama.cpp/build/bin/llama-server \
    RO2_LLAMA_MODEL=~/.cache/ro2-models/granite-4.1-3b-Q4_K_M.gguf \
    cargo test -p maul-hub --features llama-integration --test tool_calling -- --nocapture

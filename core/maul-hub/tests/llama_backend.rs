@@ -30,6 +30,8 @@ fn backend(port: u16) -> Option<LlamaBackend> {
         binary_path,
         model_path,
         port,
+        context_tokens: 2_048,
+        parallel: 1,
         startup_timeout: Duration::from_secs(30),
     }))
 }

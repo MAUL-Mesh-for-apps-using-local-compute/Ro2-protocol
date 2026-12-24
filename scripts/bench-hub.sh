@@ -11,8 +11,7 @@ cargo build --release -q -p maul -p maul-bench
 scripts/fetch-bfcl.sh >/dev/null
 home=$(mktemp -d)
 target/release/maul --home "$home" init >/dev/null
-# Room for the largest tool lists.
-LLAMA_ARG_CTX_SIZE=${LLAMA_ARG_CTX_SIZE:-8192} target/release/maul --home "$home" hub start \
+target/release/maul --home "$home" hub start \
   --model "$model" --llama-server "${RO2_LLAMA_SERVER:-llama-server}" --http-port 0 >"$home/hub.log" 2>&1 &
 hub=$!
 trap 'kill $hub 2>/dev/null || true; rm -rf "$home"' EXIT

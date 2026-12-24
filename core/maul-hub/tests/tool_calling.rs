@@ -170,7 +170,9 @@ fn model_calls_the_right_tool() {
     let backend = LlamaBackend::new(LlamaConfig {
         binary_path: binary.into(),
         model_path: model.into(),
-        port: 8761,
+        port: 0,
+        context_tokens: 4_096,
+        parallel: 1,
         startup_timeout: Duration::from_secs(120),
     });
     assert!(backend.start(), "llama-server did not become healthy");

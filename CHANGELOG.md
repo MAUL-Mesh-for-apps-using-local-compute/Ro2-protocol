@@ -15,6 +15,12 @@ Nothing has been released.
   nearby-hub lists in the Swift and Kotlin libraries.
 - Client libraries and `maul serve` connect from one port, so a busy app no
   longer grows the hub's memory with each request.
+- The hub reports the loaded model's name, limits it to 8,192 tokens of
+  context and one request at a time by default (`--context`, `--parallel`),
+  uses a free port for `llama-server`, and fails fast if it cannot start.
+- Fixed: a reply silent for 30 s (a long prompt on a small machine) was cut off
+  and reported as a success; a broken stream is now an error; too long a prompt
+  returns `context_too_long`; debug builds no longer panic on `--model`.
 - `maul-hubd`, a background hub with a loopback web page; systemd unit and
   Windows service installer.
 
