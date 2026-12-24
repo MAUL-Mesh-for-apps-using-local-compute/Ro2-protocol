@@ -12,10 +12,11 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow = "1.0.100"
-axum = { version = "0.8.9", default-features = false, features = ["tokio", "http1", "query", "form"] }
+axum = { version = "0.8.9", default-features = false, features = ["tokio", "http1", "query", "form", "json"] }
 data-encoding = "2.11.1"
 iroh = "1.7.0"
 maul = { version = "0.1.0", path = "../cli" }
+maul-client = { version = "0.1.0", path = "../core/maul-client" }
 maul-identity = { version = "0.1.0", path = "../core/maul-identity" }
 maul-proto = { version = "0.1.0", path = "../core/maul-proto" }
 serde = { version = "1.0.230", features = ["derive"] }

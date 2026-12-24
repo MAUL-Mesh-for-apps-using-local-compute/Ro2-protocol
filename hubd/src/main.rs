@@ -42,6 +42,9 @@ struct Config {
     advertise: Option<bool>,
     /// The local OpenAI-compatible API, off unless set.
     http_port: Option<u16>,
+    /// Stop when standard input closes, so the hub ends with the program that
+    /// started it.
+    exit_with_stdin: bool,
     /// The web page's port; 0 picks one.
     web_port: u16,
 }
@@ -84,6 +87,20 @@ fn serve(config: Config, stop: impl Future<Output = ()>) -> anyhow::Result<()> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()?;
+    // A link from an earlier run would look like a hub that is ready.
+    match std::fs::remove_file(store.pairing_link_path()) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
+        _ => {}
+    }
+    let (stdin_closed, stdin_open) = tokio::sync::oneshot::channel::<()>();
+    if config.exit_with_stdin {
+        std::thread::spawn(move || {
+            let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
+            drop(stdin_closed);
+        });
+    } else {
+        std::mem::forget(stdin_closed);
+    }
     let hub = async {
         let approve = web::start(&store, config.web_port).await?;
         let reach = Reach {
@@ -112,6 +129,7 @@ fn serve(config: Config, stop: impl Future<Output = ()>) -> anyhow::Result<()> {
         tokio::select! {
             result = hub => result,
             () = stop => Ok(()),
+            _ = stdin_open => Ok(()),
         }
     });
     // Dropping the hub's tasks also stops llama-server.

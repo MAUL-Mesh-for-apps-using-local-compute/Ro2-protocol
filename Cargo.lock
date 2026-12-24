@@ -2355,6 +2355,7 @@ dependencies = [
  "data-encoding",
  "iroh",
  "maul",
+ "maul-client",
  "maul-identity",
  "maul-proto",
  "serde",

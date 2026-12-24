@@ -15,6 +15,9 @@ Nothing has been released.
   nearby-hub lists in the Swift and Kotlin libraries.
 - Client libraries and `maul serve` connect from one port, so a busy app no
   longer grows the hub's memory with each request.
+- `maul hub invite --tools` lets a chosen guest use tools. Off by default.
+- `maul-hubd` has a loopback JSON API for programs that run the hub, and can
+  stop with the program that started it (`exit_with_stdin`).
 - `maul hub invite <name>` lets another person use the hub, with a daily limit
   and an end date (100 requests and 7 days unless changed). Guests wait in
   line, cannot use tools, and `maul hub revoke` cuts them off mid-reply.
