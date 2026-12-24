@@ -96,10 +96,19 @@ enum HubAction {
         model: Option<PathBuf>,
         #[arg(long)]
         llama_server: Option<PathBuf>,
+        /// Serve a model from an OpenAI-compatible server already running on
+        /// this machine, e.g. http://127.0.0.1:11434/v1 for Ollama. If it
+        /// needs a key, set MAUL_ENGINE_KEY.
+        #[arg(long, conflicts_with = "model")]
+        engine_url: Option<String>,
+        /// Which of the engine's models to serve. Optional if it has one.
+        #[arg(long, requires = "engine_url")]
+        engine_model: Option<String>,
         /// Context each request is guaranteed, in tokens. More uses more
-        /// memory.
-        #[arg(long, default_value_t = 8192)]
-        context: u32,
+        /// memory. With --engine-url, state what the engine is set to.
+        /// [default: 8192, or 4096 with --engine-url]
+        #[arg(long)]
+        context: Option<u32>,
         /// Requests the model works on at once. More uses more memory.
         #[arg(long, default_value_t = 1)]
         parallel: u32,
@@ -165,6 +174,8 @@ fn main() -> anyhow::Result<()> {
                 HubAction::Start {
                     model,
                     llama_server,
+                    engine_url,
+                    engine_model,
                     context,
                     parallel,
                     name,
@@ -179,6 +190,8 @@ fn main() -> anyhow::Result<()> {
             name,
             hub::ModelOptions {
                 path: model,
+                engine_url,
+                engine_model,
                 llama_server,
                 context_tokens: context,
                 parallel,

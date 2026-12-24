@@ -19,7 +19,9 @@ Config file, every field optional:
 ```
 
 Also `context` (tokens per request, default 8192), `parallel` (requests at
-once, default 1), `home`, `llama_server` and `advertise` (false stops the hub announcing
+once, default 1), `home`, `llama_server`,
+`engine_url` and `engine_model` (instead of `model`; see
+[the recipes](../docs/recipes/README.md)) and `advertise` (false stops the hub announcing
 itself on the local network). On Linux, see
 [`install/maul-hubd.service`](install/maul-hubd.service).
 

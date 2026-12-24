@@ -9,6 +9,30 @@ maul hub start --http-port 8765 --model /path/to/model.gguf
 The URL and token are in `~/.maul/local-endpoint` (two lines). The token
 changes every time the hub starts.
 
+## Serving a model you already run
+
+The hub can use an OpenAI-compatible server on the same machine instead of
+starting `llama-server`:
+
+```sh
+maul hub start --engine-url http://127.0.0.1:11434/v1 --engine-model llama3.2:3b
+```
+
+| Engine | URL | Tested |
+| --- | --- | --- |
+| Ollama | `http://127.0.0.1:11434/v1` | in CI |
+| llama.cpp (`llama-server`) | the port you gave it | by hand |
+| LM Studio | `http://127.0.0.1:1234/v1` | no |
+| exo | `http://127.0.0.1:52415/v1` | no |
+
+- The engine must be on this machine. If it needs a key, set `MAUL_ENGINE_KEY`.
+- `--context` tells devices how much context the engine allows; it does not
+  change the engine. The default is 4096. For Ollama, raise both this and
+  `OLLAMA_CONTEXT_LENGTH`.
+- Ollama's cloud models are refused by name, because prompts would leave the
+  machine. `OLLAMA_NO_CLOUD=1` turns them off in Ollama itself.
+- The hub does not protect the engine's own port. Keep it on loopback.
+
 ## Scripts (tested)
 
 [`openai-sdk.py`](openai-sdk.py) uses the official `openai` Python package.
@@ -31,5 +55,5 @@ provider uses the same settings; the hub is not an MCP server.
 
 - Same machine only; no CORS, so web pages cannot call it.
 - Only `/v1/models` and `/v1/chat/completions`.
-- Tool calls pass through to `llama-server`, but have not been run through
-  this API with a real model.
+- Tool calls pass through to the model. One was run through this API with
+  Granite 4.1 3B on `llama-server`; other models are untested.
