@@ -30,7 +30,10 @@ struct Config {
     /// A GGUF model; without one the hub echoes.
     model: Option<PathBuf>,
     llama_server: Option<PathBuf>,
-    /// Tokens of context per request (default 8192).
+    /// An OpenAI-compatible server on this machine, instead of `model`.
+    engine_url: Option<String>,
+    engine_model: Option<String>,
+    /// Tokens of context per request (default 8192, or 4096 with an engine).
     context: Option<u32>,
     /// Requests generated at once (default 1).
     parallel: Option<u32>,
@@ -93,8 +96,10 @@ fn serve(config: Config, stop: impl Future<Output = ()>) -> anyhow::Result<()> {
             name,
             ModelOptions {
                 path: config.model,
+                engine_url: config.engine_url,
+                engine_model: config.engine_model,
                 llama_server: config.llama_server,
-                context_tokens: config.context.unwrap_or(8192),
+                context_tokens: config.context,
                 parallel: config.parallel.unwrap_or(1),
             },
             approve,

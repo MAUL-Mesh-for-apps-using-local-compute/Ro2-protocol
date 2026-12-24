@@ -9,7 +9,6 @@
 //! so this crate's own dependency tree and licence surface are unaffected
 //! by which backend binary a deployment points at.
 
-use std::io::BufRead;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -20,6 +19,7 @@ use maul_proto::common::ErrorCode;
 use maul_proto::{Delta, Infer};
 
 use crate::backend::{Backend, BackendOutcome};
+use crate::openai::{chat, client};
 
 #[derive(Debug, Clone)]
 pub struct LlamaConfig {
@@ -60,9 +60,6 @@ struct Inner {
     client: reqwest::blocking::Client,
 }
 
-/// How long `llama-server` may stay silent before a request is given up.
-const MAX_SILENCE: Duration = Duration::from_secs(600);
-
 fn free_port() -> Option<u16> {
     let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).ok()?;
     Some(listener.local_addr().ok()?.port())
@@ -84,12 +81,7 @@ impl LlamaBackend {
             config,
             process: Mutex::new(None),
             restarting: AtomicBool::new(false),
-            // The default 30 s limit on each read cuts off a slow machine
-            // still reading a long prompt.
-            client: reqwest::blocking::Client::builder()
-                .timeout(MAX_SILENCE)
-                .build()
-                .expect("an HTTP client without TLS or proxy settings builds"),
+            client: client(),
         }))
     }
 
@@ -221,114 +213,15 @@ impl Backend for LlamaBackend {
             );
         }
 
-        let mut body = request.body.clone();
-        if let Some(object) = body.as_object_mut() {
-            object.insert("stream".to_string(), serde_json::Value::Bool(true));
-        }
-
-        let response = match self
-            .0
-            .client
-            .post(format!("{}/v1/chat/completions", self.base_url()))
-            .json(&body)
-            .send()
-        {
-            Ok(response) if response.status().is_success() => response,
-            Ok(response) => return refusal(response),
-            Err(error) => {
-                return BackendOutcome::Error(
-                    ErrorCode::ModelUnavailable,
-                    format!("llama-server request failed: {error}"),
-                );
-            }
-        };
-
-        let mut reader = std::io::BufReader::new(response);
-        let mut completion_tokens: u64 = 0;
-        let mut finish_reason = None;
-        let mut line = String::new();
-        loop {
-            if cancelled.load(Ordering::SeqCst) {
-                return BackendOutcome::Cancelled;
-            }
-            line.clear();
-            match reader.read_line(&mut line) {
-                Ok(0) | Err(_) => break,
-                Ok(_) => {}
-            }
-            let Some(data) = line.trim().strip_prefix("data: ") else {
-                continue;
-            };
-            if data == "[DONE]" {
-                finish_reason.get_or_insert_with(|| "stop".to_string());
-                break;
-            }
-            let Ok(chunk) = serde_json::from_str::<serde_json::Value>(data) else {
-                continue;
-            };
-            let Some(choice) = chunk.get("choices").and_then(|c| c.get(0)) else {
-                continue;
-            };
-            if let Some(delta) = choice.get("delta").and_then(map_delta) {
-                // Each content or reasoning delta is one generated token.
-                if delta.content.is_some() || delta.reasoning.is_some() {
-                    completion_tokens += 1;
-                }
-                emit(delta);
-            }
-            if let Some(reason) = choice.get("finish_reason").and_then(|r| r.as_str()) {
-                finish_reason = Some(reason.to_string());
-            }
-        }
-
-        // A stream that just ends was cut off, whatever arrived before.
-        match finish_reason {
-            Some(finish_reason) => BackendOutcome::Done {
-                completion_tokens,
-                finish_reason,
-            },
-            None => BackendOutcome::Error(
-                ErrorCode::ModelUnavailable,
-                "llama-server stopped mid-reply".to_string(),
-            ),
-        }
+        chat(
+            &self.0.client,
+            &format!("{}/v1", self.base_url()),
+            None,
+            request.body.clone(),
+            emit,
+            cancelled,
+        )
     }
-}
-
-/// What a request `llama-server` would not accept means to the caller.
-fn refusal(response: reqwest::blocking::Response) -> BackendOutcome {
-    let status = response.status();
-    let body = response.text().unwrap_or_default();
-    let (code, message) = if body.contains("exceed_context_size") {
-        (
-            ErrorCode::ContextTooLong,
-            "the prompt is longer than the model's context".to_string(),
-        )
-    } else if status == reqwest::StatusCode::BAD_REQUEST {
-        (
-            ErrorCode::BadRequest,
-            "llama-server rejected the request".to_string(),
-        )
-    } else {
-        (
-            ErrorCode::ModelUnavailable,
-            format!("llama-server returned {status}"),
-        )
-    };
-    BackendOutcome::Error(code, message)
-}
-
-/// Maps one OpenAI streaming `delta` object, or `None` if it carries nothing.
-/// Thinking models stream their thoughts as `reasoning_content`.
-fn map_delta(delta: &serde_json::Value) -> Option<Delta> {
-    let text = |key: &str| delta.get(key).and_then(|v| v.as_str()).map(str::to_string);
-    let mapped = Delta {
-        content: text("content"),
-        tool_calls: delta.get("tool_calls").and_then(|t| t.as_array()).cloned(),
-        reasoning: text("reasoning_content"),
-    };
-    (mapped.content.is_some() || mapped.tool_calls.is_some() || mapped.reasoning.is_some())
-        .then_some(mapped)
 }
 
 #[cfg(all(test, unix))]
@@ -366,26 +259,5 @@ mod process_tests {
         assert!(args.contains("--ctx-size 6144 --parallel 3"), "{args}");
         assert!(!args.contains("--port 0 "), "{args}");
         std::fs::remove_dir_all(&dir).unwrap();
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::map_delta;
-    use serde_json::json;
-
-    #[test]
-    fn reasoning_content_is_forwarded_as_reasoning() {
-        let delta = map_delta(&json!({"reasoning_content": "hmm"})).unwrap();
-        assert_eq!(delta.reasoning.as_deref(), Some("hmm"));
-        assert_eq!(delta.content, None);
-    }
-
-    #[test]
-    fn content_and_tool_calls_pass_through_and_empty_deltas_are_dropped() {
-        let delta = map_delta(&json!({"content": "hi", "tool_calls": [{"index": 0}]})).unwrap();
-        assert_eq!(delta.content.as_deref(), Some("hi"));
-        assert_eq!(delta.tool_calls, Some(vec![json!({"index": 0})]));
-        assert!(map_delta(&json!({"role": "assistant", "content": null})).is_none());
     }
 }

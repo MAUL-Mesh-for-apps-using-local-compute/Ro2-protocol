@@ -121,6 +121,25 @@ jobs:
       - name: Benchmark harness smoke run (G6.1)
         run: scripts/bench-hub.sh "${{ runner.temp }}/model.gguf" 3
 
+  ollama:
+    name: ollama as the engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build, and install Ollama with a small model
+        run: |
+          cargo build -p maul &
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install ollama
+          OLLAMA_NO_CLOUD=1 ollama serve >ollama.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:11434/v1/models >/dev/null && break; sleep 0.5; done
+          ollama pull smollm2:135m
+          wait %1
+      - name: A paired device chats with it
+        run: scripts/engine-test.sh http://127.0.0.1:11434/v1 smollm2:135m || { tail -50 ollama.log; exit 1; }
+
   swift-package:
     name: swift package
     runs-on: macos-latest

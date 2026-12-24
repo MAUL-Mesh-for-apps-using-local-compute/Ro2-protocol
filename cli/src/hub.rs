@@ -17,8 +17,8 @@ use std::time::Duration;
 
 use data_encoding::BASE64;
 use maul_hub::{
-    Backend, BackendOutcome, Lane, LlamaBackend, LlamaConfig, PairingAttempt, PairingError,
-    PairingHost, QuotaLimits, Scheduler, SchedulerConfig,
+    Backend, BackendOutcome, EngineBackend, Lane, LlamaBackend, LlamaConfig, PairingAttempt,
+    PairingError, PairingHost, QuotaLimits, Scheduler, SchedulerConfig,
 };
 use maul_identity::{DeviceCert, OwnerRoot};
 use maul_net::{MessageStream, NetConnection};
@@ -45,11 +45,17 @@ const ECHO_MODEL_ID: &str = "reference-model";
 
 /// Which model to serve, and how much of this machine it may use.
 pub struct ModelOptions {
-    /// A GGUF file; without one the hub echoes.
+    /// A GGUF file; without one or an engine the hub echoes.
     pub path: Option<PathBuf>,
+    /// An OpenAI-compatible server already running on this machine, used
+    /// instead of `path`. Its key, if any, is in `MAUL_ENGINE_KEY`.
+    pub engine_url: Option<String>,
+    /// Which of the engine's models to serve.
+    pub engine_model: Option<String>,
     pub llama_server: Option<PathBuf>,
-    /// Context each request is guaranteed, in tokens.
-    pub context_tokens: u32,
+    /// Context each request is guaranteed, in tokens. By default 8192, or
+    /// 4096 with an engine: what Ollama gives on a machine with little memory.
+    pub context_tokens: Option<u32>,
     /// Requests generated at once.
     pub parallel: u32,
 }
@@ -190,13 +196,29 @@ pub async fn cmd_hub_start(
         None
     };
 
-    let model_id = model
+    let context_tokens = model
+        .context_tokens
+        .unwrap_or(if model.engine_url.is_some() {
+            4096
+        } else {
+            8192
+        });
+    let mut model_id = model
         .path
         .as_deref()
         .map_or_else(|| ECHO_MODEL_ID.to_string(), model_id);
-    let context_tokens = model.context_tokens;
-    let backend: Box<dyn Backend> = match model.path {
-        Some(model_path) => {
+    let backend: Box<dyn Backend> = match (model.engine_url, model.path) {
+        (Some(_), Some(_)) => anyhow::bail!("choose a model file or an engine, not both"),
+        (Some(url), None) => {
+            let key = std::env::var("MAUL_ENGINE_KEY").ok();
+            let engine = tokio::task::block_in_place(|| {
+                EngineBackend::connect(&url, model.engine_model.as_deref(), key)
+            })?;
+            model_id = engine.display_name().to_string();
+            println!("Serving {model_id} from {url}.");
+            Box::new(engine)
+        }
+        (None, Some(model_path)) => {
             // The backend uses a blocking HTTP client and waits for the
             // model to load, neither of which belongs on an async worker.
             let llama = tokio::task::block_in_place(|| {
@@ -222,7 +244,7 @@ pub async fn cmd_hub_start(
             })?;
             Box::new(llama)
         }
-        None => {
+        (None, None) => {
             println!("No --model given; using the echo backend.");
             Box::new(EchoBackend)
         }

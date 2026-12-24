@@ -102,7 +102,13 @@ fn answer(stream: TcpStream) {
     };
     let word = "data: {\"choices\":[{\"delta\":{\"content\":\"word\"}}]}\n\n";
     let end = "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n";
-    if head.starts_with("GET /health") {
+    if head.starts_with("GET /v1/models") {
+        reply("200 OK", r#"{"data":[{"id":"tiny:1b"},{"id":"other:7b"}]}"#);
+    } else if body.contains("which model") {
+        let asked: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let word = word.replace("word", asked["model"].as_str().unwrap());
+        reply("200 OK", &format!("{word}{end}"));
+    } else if head.starts_with("GET /health") {
         reply("200 OK", "");
     } else if body.contains("too long") {
         reply(
@@ -227,6 +233,73 @@ fn a_paired_device_gets_slow_replies_whole_and_failures_as_errors() {
     assert!(!ok && text.contains("mid-reply"), "{text}");
     let (ok, text) = chat("slow");
     assert!(ok && text.contains("word"), "{text}");
+
+    std::fs::remove_dir_all(&home).unwrap();
+    std::fs::remove_dir_all(&guest).unwrap();
+}
+
+#[test]
+fn an_engine_already_running_here_answers_with_the_chosen_model() {
+    let home = scratch("engine");
+    let guest = scratch("engine-guest");
+    assert!(run(&home, &["init"]).status.success());
+    assert!(run(&guest, &["init"]).status.success());
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let url = format!("http://{}/v1", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            std::thread::spawn(move || answer(stream));
+        }
+    });
+
+    for (url, options, expected) in [
+        (url.as_str(), &[][..], "tiny:1b, other:7b"),
+        ("http://192.0.2.1/v1", &[][..], "must be on this machine"),
+        (url.as_str(), &["--engine-model", "nope"][..], "no model"),
+    ] {
+        let args = [&["hub", "start", "--engine-url", url][..], options].concat();
+        let output = run(&home, &args);
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            !output.status.success() && errors.contains(expected),
+            "{errors}"
+        );
+        assert!(!errors.contains("panicked"), "{errors}");
+    }
+
+    let log = std::fs::File::create(home.join("hub.log")).unwrap();
+    let _hub = Hub(
+        maul(
+            &home,
+            &[
+                "hub",
+                "start",
+                "--yes",
+                "--engine-url",
+                &url,
+                "--engine-model",
+                "tiny:1b",
+            ],
+        )
+        // Must be ignored: prompts stay on this machine.
+        .env("http_proxy", "http://192.0.2.1:9")
+        .stdout(log)
+        .spawn()
+        .unwrap(),
+        home.clone(),
+    );
+    let link = until(|| {
+        let text = std::fs::read_to_string(home.join("hub.log")).unwrap();
+        let link = text.split("maul pair '").nth(1)?.split('\'').next()?;
+        Some(link.to_string())
+    });
+    assert!(run(&guest, &["pair", &link]).status.success());
+    let output = run(&guest, &["chat", "which model"]);
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && text.contains("tiny:1b"),
+        "{text}"
+    );
 
     std::fs::remove_dir_all(&home).unwrap();
     std::fs::remove_dir_all(&guest).unwrap();

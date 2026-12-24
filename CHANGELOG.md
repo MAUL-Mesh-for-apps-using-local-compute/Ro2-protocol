@@ -15,6 +15,8 @@ Nothing has been released.
   nearby-hub lists in the Swift and Kotlin libraries.
 - Client libraries and `maul serve` connect from one port, so a busy app no
   longer grows the hub's memory with each request.
+- `maul hub start --engine-url` serves a model from Ollama or another
+  OpenAI-compatible server already running on the machine.
 - The hub reports the loaded model's name, limits it to 8,192 tokens of
   context and one request at a time by default (`--context`, `--parallel`),
   uses a free port for `llama-server`, and fails fast if it cannot start.
