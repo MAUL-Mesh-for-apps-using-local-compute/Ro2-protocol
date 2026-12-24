@@ -17,3 +17,11 @@ implementation does today. It has had no independent review.
 | Content in logs | The reference code logs no prompts or output |
 
 Report problems as described in [`SECURITY.md`](../../SECURITY.md).
+
+## Local discovery
+
+A hub announces its name and node ID by mDNS to everyone on the local
+network. Neither is secret, and neither grants access; turn it off with
+`maul hub start --no-advertise`. A listener cannot tell a true announcement
+from a false one until it connects.
+

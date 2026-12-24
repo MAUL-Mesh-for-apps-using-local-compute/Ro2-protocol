@@ -25,6 +25,14 @@ pub fn advertised_addrs(endpoint: &NetEndpoint) -> Vec<SocketAddr> {
     )
 }
 
+/// This machine's address on a private network, if it has one. Sends nothing.
+pub fn local_private_addr() -> Option<IpAddr> {
+    let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    socket.connect("10.255.255.255:9").ok()?;
+    let ip = socket.local_addr().ok()?.ip();
+    matches!(ip, IpAddr::V4(v4) if v4.is_private()).then_some(ip)
+}
+
 fn lan_then_loopback(
     found: impl Iterator<Item = SocketAddr>,
     loopback: SocketAddr,

@@ -1,0 +1,2040 @@
+[
+ {
+  "name": "short classify stays close",
+  "step": {
+   "kind": "classify",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone",
+   "hub:desk/m",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "long classify is treated as other",
+  "step": {
+   "kind": "classify",
+   "est_prompt_tokens": 2000,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "short extract stays close",
+  "step": {
+   "kind": "extract",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone",
+   "hub:desk/m",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "long extract is treated as other",
+  "step": {
+   "kind": "extract",
+   "est_prompt_tokens": 2000,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "short tool_choice stays close",
+  "step": {
+   "kind": "tool_choice",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone",
+   "hub:desk/m",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "long tool_choice is treated as other",
+  "step": {
+   "kind": "tool_choice",
+   "est_prompt_tokens": 2000,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "short verify stays close",
+  "step": {
+   "kind": "verify",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone",
+   "hub:desk/m",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "long verify is treated as other",
+  "step": {
+   "kind": "verify",
+   "est_prompt_tokens": 2000,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "short rewrite stays close",
+  "step": {
+   "kind": "rewrite",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone",
+   "hub:desk/m",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "long rewrite is treated as other",
+  "step": {
+   "kind": "rewrite",
+   "est_prompt_tokens": 2000,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "plan goes to the hub first",
+  "step": {
+   "kind": "plan",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "write goes to the hub first",
+  "step": {
+   "kind": "write",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "summarize goes to the hub first",
+  "step": {
+   "kind": "summarize",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "reason goes to the hub first",
+  "step": {
+   "kind": "reason",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "other prefers the hub",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "a very long prompt goes to the hub first",
+  "step": {
+   "kind": "classify",
+   "est_prompt_tokens": 7000,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "short means under a thousand tokens",
+  "step": {
+   "kind": "classify",
+   "est_prompt_tokens": 999,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone",
+   "hub:desk/m",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "a thousand tokens is not short",
+  "step": {
+   "kind": "classify",
+   "est_prompt_tokens": 1000,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "phone data beats the step kind",
+  "step": {
+   "kind": "plan",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t",
+   "data_locality": "phone"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone",
+   "hub:desk/m",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "a relayed hub still comes before cloud",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "relay",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "an empty mesh means unavailable",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [],
+  "expect": []
+ },
+ {
+  "name": "devices only drops the cloud",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "devices_only",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone"
+  ]
+ },
+ {
+  "name": "no allowed provider drops the cloud",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone"
+  ]
+ },
+ {
+  "name": "apple cloud keeps only allowed providers",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "apple_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "another provider is not allowed",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "other"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m",
+   "on-device:phone"
+  ]
+ },
+ {
+  "name": "phone data goes to the phone first",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t",
+   "data_locality": "phone"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone",
+   "hub:desk/m",
+   "cloud:acme"
+  ]
+ },
+ {
+  "name": "a missing capability drops a target",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t",
+   "needs": [
+    "tool_calling"
+   ]
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [
+     "tool_calling"
+    ],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "hub:desk/m"
+  ]
+ },
+ {
+  "name": "prompt and output must fit",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 7950,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   },
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   }
+  ],
+  "expect": [
+   "hub:desk/m"
+  ]
+ },
+ {
+  "name": "a stale hub is dropped",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": true,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone"
+  ]
+ },
+ {
+  "name": "a hot hub is dropped",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "serious",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone"
+  ]
+ },
+ {
+  "name": "a critical hub is dropped",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "critical",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone"
+  ]
+ },
+ {
+  "name": "a busy hub is dropped",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 5,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone"
+  ]
+ },
+ {
+  "name": "a over quota hub is dropped",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": true,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "on_device",
+    "name": "phone",
+    "context_window": 8000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": [
+   "on-device:phone"
+  ]
+ },
+ {
+  "name": "a warm hub is kept",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "fair",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   }
+  ],
+  "expect": [
+   "hub:desk/m"
+  ]
+ },
+ {
+  "name": "a queue of four is kept",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "desk",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 4,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   }
+  ],
+  "expect": [
+   "hub:desk/m"
+  ]
+ },
+ {
+  "name": "same network beats remote",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "b",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "direct",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "hub",
+    "name": "a",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   }
+  ],
+  "expect": [
+   "hub:a/m",
+   "hub:b/m"
+  ]
+ },
+ {
+  "name": "direct beats relayed",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "b",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "relay",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "hub",
+    "name": "a",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "direct",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   }
+  ],
+  "expect": [
+   "hub:a/m",
+   "hub:b/m"
+  ]
+ },
+ {
+  "name": "power beats battery",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "b",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": false,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "hub",
+    "name": "a",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   }
+  ],
+  "expect": [
+   "hub:a/m",
+   "hub:b/m"
+  ]
+ },
+ {
+  "name": "shorter queue first",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "b",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 1,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "hub",
+    "name": "a",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   }
+  ],
+  "expect": [
+   "hub:a/m",
+   "hub:b/m"
+  ]
+ },
+ {
+  "name": "faster hub first",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "b",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 90
+    }
+   },
+   {
+    "kind": "hub",
+    "name": "a",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 7000000000,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 10
+    }
+   }
+  ],
+  "expect": [
+   "hub:a/m",
+   "hub:b/m"
+  ]
+ },
+ {
+  "name": "larger model first",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "any_cloud",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "hub",
+    "name": "b",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 1,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   },
+   {
+    "kind": "hub",
+    "name": "a",
+    "context_window": 32000,
+    "supports": [],
+    "model_size_params": 2,
+    "model": "m",
+    "health": {
+     "presence_stale": false,
+     "thermal": "nominal",
+     "queue_depth": 0,
+     "quota_exceeded": false,
+     "network_path": "lan",
+     "on_power": true,
+     "recent_p50_latency_ms": 50
+    }
+   }
+  ],
+  "expect": [
+   "hub:a/m",
+   "hub:b/m"
+  ]
+ },
+ {
+  "name": "nothing left means unavailable",
+  "step": {
+   "kind": "other",
+   "est_prompt_tokens": 500,
+   "max_output_tokens": 100,
+   "privacy": "devices_only",
+   "latency_budget_ms": 5000,
+   "trace_id": "t"
+  },
+  "allowed_cloud_providers": [
+   "acme"
+  ],
+  "mesh": [
+   {
+    "kind": "cloud",
+    "name": "acme",
+    "context_window": 128000,
+    "supports": [],
+    "model_size_params": 0
+   }
+  ],
+  "expect": []
+ }
+]

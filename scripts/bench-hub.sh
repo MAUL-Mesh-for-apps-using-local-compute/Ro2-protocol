@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts a hub with a real model and runs the benchmark against it.
-#   scripts/bench-hub.sh <model.gguf> [cases per category]
+#   scripts/bench-hub.sh <model.gguf> [cases per category] [config]
 # RO2_LLAMA_SERVER names llama-server if it is not on PATH.
 set -euo pipefail
 
@@ -21,4 +21,5 @@ for _ in $(seq 600); do
   kill -0 $hub || { cat "$home/hub.log"; exit 1; }
   sleep 0.2
 done
-target/release/bench run --all --limit "$limit" --home "$home"
+if [ -n "${3:-}" ]; then which=(--config "$3"); else which=(--all); fi
+target/release/bench run "${which[@]}" --limit "$limit" --home "$home"

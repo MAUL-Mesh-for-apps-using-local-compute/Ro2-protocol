@@ -212,29 +212,31 @@ async fn main() -> anyhow::Result<()> {
         fallback: fallback_endpoint()?,
     };
     let http = reqwest::Client::new();
-    let mut runs = Vec::new();
-    for config in args.configs {
-        if config == "cloud_fallback_only" && targets.fallback.is_none() {
-            runs.push((config, None));
-            continue;
-        }
-        let mut outcomes = Vec::new();
-        for (done, case) in cases.iter().enumerate() {
-            outcomes.push(run_case(&http, config, &targets, case).await);
-            eprintln!("{config}: {}/{}", done + 1, cases.len());
-        }
-        runs.push((config, Some(outcomes)));
-    }
     let date = maul_client::rfc3339::now_rfc3339()[..10].to_string();
     let out = args
         .out
         .unwrap_or_else(|| PathBuf::from("bench/results").join(&date));
     std::fs::create_dir_all(&out)?;
     let path = out.join("report.md");
-    std::fs::write(
-        &path,
-        report::render(&date, &runs, targets.fallback.as_ref()),
-    )?;
+    let mut runs = Vec::new();
+    for config in args.configs {
+        if config == "cloud_fallback_only" && targets.fallback.is_none() {
+            runs.push((config, None));
+        } else {
+            let mut outcomes = Vec::new();
+            for (done, case) in cases.iter().enumerate() {
+                outcomes.push(run_case(&http, config, &targets, case).await);
+                eprintln!("{config}: {}/{}", done + 1, cases.len());
+            }
+            runs.push((config, Some(outcomes)));
+        }
+        // Saved after each configuration, so a long run stopped part-way
+        // still leaves its finished results.
+        std::fs::write(
+            &path,
+            report::render(&date, &runs, targets.fallback.as_ref()),
+        )?;
+    }
     println!("{}", path.display());
     // A run in which nothing answered measured nothing.
     anyhow::ensure!(

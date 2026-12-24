@@ -116,6 +116,8 @@ struct HubCtx {
 pub struct Reach {
     pub relay: Option<String>,
     pub relay_only: bool,
+    /// Announce the hub on the local network.
+    pub advertise: bool,
 }
 
 pub async fn cmd_hub_start(
@@ -145,6 +147,18 @@ pub async fn cmd_hub_start(
             .iter()
             .map(ToString::to_string)
             .collect()
+    };
+
+    // Held until the hub stops. Failing to announce is not fatal: pairing
+    // links still work.
+    let _advertisement = if reach.advertise && !reach.relay_only {
+        crate::discovery::advertise(&node_id, &hub_name, &advertised_addrs(&endpoint))
+            .unwrap_or_else(|error| {
+                eprintln!("[hub] not announced on the local network: {error}");
+                None
+            })
+    } else {
+        None
     };
 
     let backend: Box<dyn Backend> = match model {

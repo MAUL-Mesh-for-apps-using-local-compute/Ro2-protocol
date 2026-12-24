@@ -9,6 +9,9 @@ use serde::{Deserialize, Serialize};
 
 uniffi::setup_scaffolding!();
 
+mod route;
+pub use route::route_scenario;
+
 /// Why a call failed.
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum MaulError {

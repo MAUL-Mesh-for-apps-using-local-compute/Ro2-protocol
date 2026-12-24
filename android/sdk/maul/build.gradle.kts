@@ -21,6 +21,7 @@ dependencies {
     // TestNG, because JUnit's licence is not on this project's list.
     testImplementation("net.java.dev.jna:jna:5.12.0")
     testImplementation("org.testng:testng:7.11.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 }
 
 tasks.withType<Test>().configureEach {
