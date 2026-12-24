@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use maul_client::remote::{KnownHub, RemoteError, Session};
+use maul_client::remote::{Dialer, KnownHub, RemoteError, Session};
 use maul_hub::{Backend, BackendOutcome, Scheduler, SchedulerConfig};
 use maul_proto::common::ErrorCode;
 use maul_proto::{Delta, Infer};
@@ -20,6 +20,7 @@ struct Forward {
     identity: Identity,
     hub: KnownHub,
     runtime: Handle,
+    dialer: Dialer,
 }
 
 impl Forward {
@@ -28,7 +29,7 @@ impl Forward {
         request: &Infer,
         emit: &mut dyn FnMut(Delta),
     ) -> Result<BackendOutcome, RemoteError> {
-        let session = Session::connect(&self.identity, &self.hub).await?;
+        let session = self.dialer.connect(&self.identity, &self.hub).await?;
         let mut reply = session.infer(request.clone()).await?;
         while let Some(delta) = reply.next().await? {
             emit(delta);
@@ -90,6 +91,7 @@ pub async fn cmd_serve(store: &Store, port: u16, until_stdin_closes: bool) -> an
             identity,
             hub,
             runtime: Handle::current(),
+            dialer: Dialer::default(),
         }) as Box<dyn Backend>),
     ));
     let listener = http::bind(port).await?;

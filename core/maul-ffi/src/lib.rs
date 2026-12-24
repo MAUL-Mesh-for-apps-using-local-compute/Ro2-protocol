@@ -88,6 +88,7 @@ struct State {
 #[derive(uniffi::Object)]
 pub struct Client {
     state: Mutex<State>,
+    dialer: remote::Dialer,
 }
 
 #[uniffi::export]
@@ -103,6 +104,7 @@ impl Client {
             DeviceKind::Windows => Platform::Windows,
         };
         Arc::new(Self {
+            dialer: Default::default(),
             state: Mutex::new(State {
                 identity: Identity::generate(&display_name, platform),
                 hub: None,
@@ -117,6 +119,7 @@ impl Client {
             reason: error.to_string(),
         })?;
         Ok(Arc::new(Self {
+            dialer: Default::default(),
             state: Mutex::new(state),
         }))
     }
@@ -162,7 +165,7 @@ impl Client {
             })?;
         let State { identity, hub } = self.copy_state();
         let hub = hub.ok_or(MaulError::NotPaired)?;
-        let session = Session::connect(&identity, &hub).await?;
+        let session = self.dialer.connect(&identity, &hub).await?;
         let request_id = uuid::Uuid::now_v7();
         let kind = if body.get("tools").is_some() {
             StepKind::ToolChoice

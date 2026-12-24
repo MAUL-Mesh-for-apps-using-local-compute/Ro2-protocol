@@ -25,8 +25,9 @@ This repo is scoped to the Rule of Two protocol, its reference implementation, a
 ## Waiting now
 <!-- The agent writes current asks here with exact steps -->
 
-- **G7.2:** run `scripts/soak.sh 72` on a machine that can stay awake for
-  three days (a computer or small server) and paste the last lines back.
+- **G7.2 (not ready for you yet):** the 72-hour `scripts/soak.sh 72` run would
+  fail today on memory growth (`docs/progress/G7.2.md`). That gets fixed
+  first.
 
 - **G3.6 (try one editor, 10 minutes):** run
   `cargo run -p maul -- init` once, then

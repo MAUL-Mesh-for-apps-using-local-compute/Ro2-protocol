@@ -159,11 +159,11 @@ fn relay_url(url: &str) -> Result<RelayUrl, RemoteError> {
 
 /// Dials every known path to the hub at once; iroh uses the best that works.
 async fn dial(
-    identity: &Identity,
+    endpoint: &NetEndpoint,
     node_id: &str,
     addrs: &[String],
     relay: Option<&str>,
-) -> Result<(NetEndpoint, NetConnection), RemoteError> {
+) -> Result<NetConnection, RemoteError> {
     let id: EndpointId = node_id
         .parse()
         .map_err(|_| RemoteError::Address(node_id.to_string()))?;
@@ -177,12 +177,11 @@ async fn dial(
     if let Some(url) = relay {
         target = target.with_relay_url(relay_url(url)?);
     }
-    let endpoint = bind_endpoint(identity, relay, false).await?;
     let connection = tokio::time::timeout(CONNECT_TIMEOUT, endpoint.connect(target))
         .await
         .map_err(|_| RemoteError::Unreachable)?
         .map_err(|_| RemoteError::Unreachable)?;
-    Ok((endpoint, connection))
+    Ok(connection)
 }
 
 fn unexpected(message: Message) -> RemoteError {
@@ -209,8 +208,8 @@ pub async fn pair(identity: &mut Identity, link: &str) -> Result<KnownHub, Remot
     let device_cert = encode_device_cert(&self_signed);
     let proof = BASE64.encode(&pairing_proof(&link.code, &device_cert));
 
-    let (_endpoint, connection) =
-        dial(identity, &link.node_id, &link.addrs, link.relay.as_deref()).await?;
+    let endpoint = bind_endpoint(identity, link.relay.as_deref(), false).await?;
+    let connection = dial(&endpoint, &link.node_id, &link.addrs, link.relay.as_deref()).await?;
 
     let mut stream = connection.open_stream().await?;
     stream
@@ -256,8 +255,64 @@ pub async fn pair(identity: &mut Identity, link: &str) -> Result<KnownHub, Remot
 /// Dropping the last of these closes the connection.
 struct Link {
     // Held so the connection stays up.
-    _endpoint: NetEndpoint,
+    _endpoint: Arc<NetEndpoint>,
     connection: NetConnection,
+}
+
+/// The endpoint a [`Dialer`] holds, and what it was bound with.
+type Bound = ([u8; 32], Option<String>, Arc<NetEndpoint>);
+
+/// Connects again and again from one local port. A hub remembers each port a
+/// device has used until that device goes quiet, so a long-running app should
+/// keep one of these.
+///
+/// ```no_run
+/// # async fn f(identity: maul_client::remote::Identity, hub: maul_client::remote::KnownHub)
+/// # -> Result<(), maul_client::remote::RemoteError> {
+/// let dialer = maul_client::remote::Dialer::default();
+/// let first = dialer.connect(&identity, &hub).await?;
+/// let second = dialer.connect(&identity, &hub).await?;
+/// # Ok(()) }
+/// ```
+#[derive(Default)]
+pub struct Dialer {
+    bound: tokio::sync::Mutex<Option<Bound>>,
+}
+
+impl Dialer {
+    /// As [`Session::connect`].
+    pub async fn connect(
+        &self,
+        identity: &Identity,
+        hub: &KnownHub,
+    ) -> Result<Session, RemoteError> {
+        let endpoint = {
+            let mut bound = self.bound.lock().await;
+            match bound.as_ref() {
+                Some((secret, relay, endpoint))
+                    if *secret == identity.node_secret && *relay == hub.relay =>
+                {
+                    Arc::clone(endpoint)
+                }
+                _ => {
+                    let endpoint =
+                        Arc::new(bind_endpoint(identity, hub.relay.as_deref(), false).await?);
+                    *bound = Some((
+                        identity.node_secret,
+                        hub.relay.clone(),
+                        Arc::clone(&endpoint),
+                    ));
+                    endpoint
+                }
+            }
+        };
+        let session = Session::open(endpoint, identity, hub).await;
+        if matches!(session, Err(RemoteError::Unreachable | RemoteError::Net(_))) {
+            // The network may have changed under the port; start over next time.
+            *self.bound.lock().await = None;
+        }
+        session
+    }
 }
 
 /// A connection to a paired hub, after a successful `hello`.
@@ -269,9 +324,18 @@ pub struct Session {
 
 impl Session {
     /// Connects and says `hello` with the pass from pairing.
+    ///
+    /// Opens a new port each time; keep a [`Dialer`] to connect repeatedly.
     pub async fn connect(identity: &Identity, hub: &KnownHub) -> Result<Self, RemoteError> {
-        let (endpoint, connection) =
-            dial(identity, &hub.node_id, &hub.addrs, hub.relay.as_deref()).await?;
+        Dialer::default().connect(identity, hub).await
+    }
+
+    async fn open(
+        endpoint: Arc<NetEndpoint>,
+        identity: &Identity,
+        hub: &KnownHub,
+    ) -> Result<Self, RemoteError> {
+        let connection = dial(&endpoint, &hub.node_id, &hub.addrs, hub.relay.as_deref()).await?;
         let mut stream = connection.open_stream().await?;
         stream
             .send(&Message::Hello(Hello {
